@@ -147,7 +147,29 @@ MonoBehaviour:
     m_Height: 1023
   m_FontFeatureTable:
     m_MultipleSubstitutionRecords: []
-    m_LigatureSubstitutionRecords: []
+    m_LigatureSubstitutionRecords:
+    - m_ComponentGlyphIDs: 490000006700000052000000
+      m_LigatureGlyphID: 306
+    - m_ComponentGlyphIDs: 49000000680000006700000052000000
+      m_LigatureGlyphID: 341
+    - m_ComponentGlyphIDs: 520000006700000014030000
+      m_LigatureGlyphID: 507
+    - m_ComponentGlyphIDs: 5200000068000000
+      m_LigatureGlyphID: 230
+    - m_ComponentGlyphIDs: 5200000067000000
+      m_LigatureGlyphID: 506
+    - m_ComponentGlyphIDs: 5200000067000000
+      m_LigatureGlyphID: 508
+    - m_ComponentGlyphIDs: 52000000140300006700000051000000
+      m_LigatureGlyphID: 485
+    - m_ComponentGlyphIDs: 5200000022000000
+      m_LigatureGlyphID: 493
+    - m_ComponentGlyphIDs: 5200000023000000
+      m_LigatureGlyphID: 494
+    - m_ComponentGlyphIDs: 6700000052000000
+      m_LigatureGlyphID: 508
+    - m_ComponentGlyphIDs: 54000000fc010000
+      m_LigatureGlyphID: 316
     m_GlyphPairAdjustmentRecords: []
     m_MarkToBaseAdjustmentRecords: []
     m_MarkToMarkAdjustmentRecords: []
@@ -248,7 +270,7 @@ Texture2D:
   m_ColorSpace: 1
   m_PlatformBlob: 
   image data: 1
-  _typelessdata: cd
+  _typelessdata: 00
   m_StreamData:
     serializedVersion: 2
     offset: 0

@@ -101,3 +101,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: cross-fade is a colour blend (above).
 - Open questions / follow-ups: none.
 - Verified by: `Tools/unity.sh test` → 22/22 (tests moved the fake loader into `FakeChunkLoader.cs`).
+
+### [Phase 2 / Step 7] Tests: language fallback, era switching - done
+- What changed: `LanguageTests` (missing/empty `hi` → `en`, any-language fallback, quiz options fallback, UI strings follow the app language, every bundled POI has Hindi, i-matra reordering cases, the Devanagari font asset covers Hindi glyphs and is a TMP fallback). `EraSwitchTests` (old era stays until the new one is ready, then only the new set is loaded; rapid switches dispose pending sets; going back to the current era cancels a pending switch; tint applies to chunks loaded later). `TourSequenceTests`, `LocalContentProviderTests` (catalog and manifest through UnityWebRequest, asset URI mapping).
+- Decisions locked in: none new.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 45/45 passed.
