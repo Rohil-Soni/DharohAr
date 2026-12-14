@@ -62,6 +62,7 @@ namespace DharohAR.Voice
             _typed.onSubmit.AddListener(_ => SendTyped());
             UiKit.Button("Send", row, L.Get("voice.send"), SendTyped).GetComponent<LayoutElement>().preferredWidth = 220f;
 
+            UiKit.Button("Quiz", body, L.Get("voice.quiz"), () => Router.Push<QuizScreen>(A), primary: false);
             SetMode(Mode.Idle);
         }
 

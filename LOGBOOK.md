@@ -213,3 +213,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 5 / Step 5] Quiz screen with score saved to the passport - done
+- What changed: `Voice/QuizSession` (answer once per question, must answer before moving on, score), `Voice/QuizScreen` ("Quiz me" from the voice guide: question N of M, four large answer buttons, right/wrong with the explanation, final score; each prompt and the feedback are spoken/captioned). The score goes to `PassportService.RecordQuiz` and "New best score saved to your passport" shows when it improves.
+- Decisions locked in: the quiz is for the current POI when one is selected, otherwise the whole site (key `siteId/site`).
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.
