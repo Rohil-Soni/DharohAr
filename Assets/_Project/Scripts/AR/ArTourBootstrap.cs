@@ -1,6 +1,7 @@
 using System;
 using DharohAR.Content;
 using DharohAR.Core;
+using DharohAR.Tour;
 using DharohAR.UI;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
@@ -26,6 +27,7 @@ namespace DharohAR.AR
             _context.Placement = gameObject.AddComponent<PlacementController>();
             _context.Placement.Configure(FindFirstObjectByType<ARRaycastManager>(), FindFirstObjectByType<ARAnchorManager>(), cam);
             _context.Streamer = gameObject.AddComponent<ChunkStreamer>();
+            _context.Tour = gameObject.AddComponent<TourController>();
 
             _router = ScreenRouter.Create("ArCanvas");
             _router.RootBack += SceneNames.LoadHome;
@@ -49,6 +51,7 @@ namespace DharohAR.AR
                 var loader = new GltfChunkLoader(_context.Placement.Root,
                     c => content.ResolveAsset(siteId, string.IsNullOrEmpty(c.Url) ? c.Path : c.Url));
                 _context.Streamer.Begin(new ChunkSet(era.Chunks, loader), _context.Placement.Root, Camera.main.transform);
+                _context.Tour.Init(manifest, _context.Placement, Camera.main);
             }
             catch (OperationCanceledException)
             {

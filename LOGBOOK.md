@@ -73,3 +73,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: the language setting is stored by `Preferences` in this step (Step 5 adds the font).
 - Open questions / follow-ups: none.
 - Verified by: batchmode setup + compile, zero `error CS`.
+
+### [Phase 2 / Step 3] TourController and hotspots - done
+- What changed: `Tour/TourSequence` (ordered POI ids, next/previous/go-to), `Tour/Hotspot` (sphere marker at the POI's `modelPosition` under the monument root, pulses and turns accent-coloured when selected; collider used only for tap raycasts), `Tour/TourController` (creates hotspots, owns the sequence, sets `AppState` POI, raises `PoiChanged` and `HotspotOpened`). Placement's `TapInterceptor` sends taps that hit a hotspot to the tour; drags, twists and pinches that start on a hotspot still move the model. `TourOverlayScreen` now has the tour card: step "N of M", title, scrollable text, previous/next. Setup creates `Config/Resources/HotspotMaterial.mat` (URP Unlit) so the shader ships in builds.
+- Decisions locked in: tour order is the manifest's `pois` order. Hotspots are generated in code (no prefab), consistent with the code-built UI. `HotspotOpened` is the "remote hotspot opened" signal Phase 4 uses for trail progress.
+- Deviations from the plan: hotspot "prefab" is a code-built object (see Phase 1 Step 3 decision).
+- Open questions / follow-ups: none.
+- Verified by: batchmode setup + compile, zero `error CS`.

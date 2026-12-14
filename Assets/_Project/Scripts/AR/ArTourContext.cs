@@ -1,4 +1,5 @@
 using DharohAR.Content;
+using DharohAR.Tour;
 
 namespace DharohAR.AR
 {
@@ -9,5 +10,6 @@ namespace DharohAR.AR
         public SiteManifest Manifest;
         public PlacementController Placement;
         public ChunkStreamer Streamer;
+        public TourController Tour;
     }
 }
