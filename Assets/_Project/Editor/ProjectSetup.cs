@@ -15,6 +15,8 @@ namespace DharohAR.EditorTools
             XrSetup.Run();
             PlayerSetup.Run();
             SceneSetup.Run();
+            ManifestHashTool.UpdateAll();
+            SiteIndexTool.Write();
             AssetDatabase.SaveAssets();
             Debug.Log("[Setup] Done.");
         }

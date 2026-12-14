@@ -35,14 +35,12 @@ namespace DharohAR.AR
             var siteId = string.IsNullOrEmpty(AppState.CurrentSiteId) ? AppConfig.Instance.fallbackSiteId : AppState.CurrentSiteId;
             try
             {
-                var folder = AppConfig.Instance.sitesFolder + "/" + siteId;
-                var json = await StreamingAssetsReader.ReadTextAsync(StreamingAssetsReader.ToUri(folder + "/manifest.json"),
-                    destroyCancellationToken);
-                var manifest = ManifestParser.Parse(json);
+                var content = ContentService.Provider;
+                var manifest = await content.GetManifestAsync(siteId, destroyCancellationToken);
                 _placement.SetDefaultScale(manifest.Model.Scale);
                 var era = manifest.FindEra(manifest.Model.DefaultEra);
                 var loader = new GltfChunkLoader(_placement.Root,
-                    c => !string.IsNullOrEmpty(c.Url) ? new Uri(c.Url) : StreamingAssetsReader.ToUri(folder + "/" + c.Path));
+                    c => content.ResolveAsset(siteId, string.IsNullOrEmpty(c.Url) ? c.Path : c.Url));
                 _streamer.Begin(new ChunkSet(era.Chunks, loader), _placement.Root, Camera.main.transform);
             }
             catch (OperationCanceledException)

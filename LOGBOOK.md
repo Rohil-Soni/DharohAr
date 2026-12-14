@@ -59,3 +59,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `Tools/unity.sh test` → 22/22 passed.
+
+### [Phase 2 / Step 1] IContentProvider + LocalContentProvider - done
+- What changed: `Content/IContentProvider` (catalog, manifest, asset URI), `Content/LocalContentProvider` (bundled sites through `UnityWebRequest`, manifests cached in memory), `Content/ContentService.Provider` (the one place that picks the provider). `Editor/SiteIndexTool` writes `StreamingAssets/Sites/index.json` before every build, from setup and from **DharohAR → Update Site Index**. Setup also refreshes manifest hashes. `ArTourBootstrap` now goes through the provider.
+- Decisions locked in: the bundled catalog is `Sites/index.json` (`{"Sites": [ids]}`), because folders inside an APK can't be listed. A site folder name must equal its manifest `id`.
+- Deviations from the plan: the catalog comes from a generated index instead of a `Sites/*/manifest.json` glob (same reason).
+- Open questions / follow-ups: none.
+- Verified by: batchmode setup + compile, zero `error CS`.
