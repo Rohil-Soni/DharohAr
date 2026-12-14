@@ -1,3 +1,4 @@
+using DharohAR.AR;
 using UnityEngine;
 
 namespace DharohAR.EditorTools
@@ -9,6 +10,7 @@ namespace DharohAR.EditorTools
     {
         public static void Build(GameObject origin, Camera camera)
         {
+            new GameObject("AR Tour", typeof(ArTourBootstrap));
         }
     }
 }

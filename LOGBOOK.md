@@ -38,3 +38,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 1 / Step 6] PlacementController - done
+- What changed: `AR/PlacementController` (EnhancedTouch; a tap places the model on a `PlaneWithinPolygon` hit, anchored with `ARAnchorManager.AttachAnchor` to the plane and turned to face the visitor; one-finger drag moves it and re-anchors on release; two-finger twist rotates around its up axis; pinch scales, clamped to `AppConfig.minScale..maxScale` = 0.01–1.0; `ResetPlacement()` removes the anchor so the next tap places again). Gestures that **start** over UI are ignored (`UI/UiHitTest`), and a `TapInterceptor` hook lets hotspots consume taps later. `AR/ArTourBootstrap` wires placement in the AR scene and builds the overlay (Back, Reset, hint). `Tools/unity.sh` now fails when the log has `error CS`.
+- Decisions locked in: the placed model lives under a single `Monument` root that is the only thing placement moves; chunks, hotspots and eras are children of that root. The model's front (+Z) faces the camera on placement.
+- Deviations from the plan: none.
+- Open questions / follow-ups: gestures need a device check.
+- Verified by: batchmode setup + compile, zero `error CS`; device check pending.

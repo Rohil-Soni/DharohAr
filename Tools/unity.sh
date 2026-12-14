@@ -16,4 +16,5 @@ if [ "${1:-}" = test ] && [ -f TestResults/editmode.xml ]; then
   grep -o '<test-run [^>]*' TestResults/editmode.xml | grep -oE '(total|passed|failed|skipped)="[0-9]+"' | tr '\n' ' '; echo
   grep -B1 -A6 'result="Failed"' TestResults/editmode.xml | grep -E 'test-case|message|CDATA' | head -40
 fi
+if grep -q "error CS" "$LOG"; then echo "COMPILE ERRORS"; exit 1; fi
 exit $CODE
