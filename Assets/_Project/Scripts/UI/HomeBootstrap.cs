@@ -15,7 +15,20 @@ namespace DharohAR.UI
             Router.RootBack += Application.Quit;
             CaptionBar.Create(Router.Overlay, UiKit.Padding);
             Router.SetRoot<CatalogScreen>();
+            gameObject.AddComponent<DharohAR.Guide.NearbySiteWatcher>().Init(Router);
             if (!string.IsNullOrEmpty(AppState.CurrentSiteId)) Router.Push<SiteDetailScreen>(AppState.CurrentSiteId);
+            DharohAR.Guide.DeepLinkRouter.Open += OpenLink;
+            var pending = DharohAR.Guide.DeepLinkRouter.TakePending();
+            if (pending != null) OpenLink(pending);
         }
+
+        void OpenLink(DeepLink link)
+        {
+            Router.SetRoot<CatalogScreen>();
+            Router.Push<SiteDetailScreen>(link.SiteId);
+            Router.Push<DharohAR.Guide.GuideScreen>(link.SiteId);
+        }
+
+        void OnDestroy() => DharohAR.Guide.DeepLinkRouter.Open -= OpenLink;
     }
 }

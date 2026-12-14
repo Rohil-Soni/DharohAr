@@ -108,3 +108,45 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `Tools/unity.sh test` → 45/45 passed.
+
+### [Phase 3 / Step 1] Location permission flow - done
+- What changed: `Core/AppPermissions` (fine location and microphone; Android runtime permission with granted / denied / don't-ask-again; always granted in the editor). `UI/PermissionScreen` shows the rationale first (what it's for, that location isn't stored or tracked), then the system prompt; a blocked permission explains where to turn it on. `PermissionScreen.Ensure(...)` skips the rationale when already granted. `Editor/PlayerCompileCheck` + `Tools/unity.sh player` compiles the **Android player scripts** (device-only `#if UNITY_ANDROID` code included) without a full build.
+- Decisions locked in: location is only ever requested from the on-site guide, never at app start.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 3 / Step 2] LocationProvider and CompassProvider - done
+- What changed: `Guide/GeoFix`, `Guide/ILocationSource`, `Guide/LocationProvider` (Unity LocationService, 5 m accuracy / 1 m update distance, 20 s start timeout, statuses Starting/Running/TimedOut/Disabled/Denied/Failed, stops in the background and restarts on resume), `Guide/FakeLocationSource`, `Guide/CompassProvider` (smoothed true/magnetic heading, fake heading override), `Guide/LocationServices` (one persistent host; editor uses the fake source, development builds can switch to it). Replaced the obsolete "don't ask again" callback with `ShouldShowRequestPermissionRationale`.
+- Decisions locked in: location and compass run only while something asks for them (the guide, the Home site check), never in the background.
+- Deviations from the plan: none.
+- Open questions / follow-ups: `Input.location` / `Input.compass` are used with "Input System only" input handling; they're separate from the legacy input manager and should work, but it needs a device check.
+- Verified by: Android player script compile, zero `error CS`.
+
+### [Phase 3 / Step 3] GeofenceMonitor and fake location - done
+- What changed: `Guide/GeoMath` (haversine distance, initial bearing, metre offsets), `Guide/Geofence` (circle with hysteresis: enter at the radius, leave beyond radius + max(10 m, 25 %)), `Guide/GeofenceMonitor` (site boundary + an arrival circle per POI, ignores fixes worse than 50 m, distance and bearing to each POI), `Guide/NearbySiteDetector` (which catalog site I'm inside), `Guide/FakeLocationPanel` (editor/dev-build buttons: outside the site, site centre, at each POI; real/fake toggle on dev builds). The sample manifest's POIs now sit at metre offsets around the site centre (`CENTER` in `Tools/write_temple1_manifest.py`), so they don't all trigger at once.
+- Decisions locked in: to test on site, change `CENTER` in `Tools/write_temple1_manifest.py` and re-run it — the POIs move with it.
+- Deviations from the plan: none.
+- Open questions / follow-ups: the real test coordinates (Human tasks #1).
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 3 / Step 4] Guide screen with auto-play - done
+- What changed: `Guide/GuideScreen` (Home scene): site status ("You're at Temple 1" / "320 m from the site" / GPS status messages), POIs sorted by distance (refreshed every second) with a compass-relative bearing arrow (`UI/ArrowGraphic`, drawn as a mesh) and the distance, "Here" when inside a POI's arrival circle; tapping a POI plays it by hand. On arrival a POI's narration **auto-plays once per visit** (`Guide/AutoPlayQueue`: arrivals during playback wait in a queue; leaving the site starts a new visit); a now-playing card has Pause/Resume and Skip; captions show in the caption bar. Location and compass start when the guide opens (after the rationale/permission) and stop when it closes; narration pauses when the app goes to the background. `Guide/NearbySiteWatcher` shows a "You're at Temple 1 · Open guide" banner on Home, **only if location permission was already given**. `SiteDetailScreen` gets an "On-site guide" button (`Guide/GuideEntry`). `Guide/GuideEvents` (`SiteVisited`, `PoiArrived`) for the passport.
+- Decisions locked in: a "visit" lasts until I leave the site boundary (with hysteresis). A POI played by hand counts as played for that visit. Auto-play is foreground-only by design: location is never used in the background.
+- Deviations from the plan: none.
+- Open questions / follow-ups: on-site device check (needs the test coordinates).
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 3 / Step 5] DeepLinkRouter and Android intent filters - done
+- What changed: `Core/DeepLink` parser (`dharohar://site/<id>?t=<token>` and `https://<appLinkHost>/s/<id>?t=<token>`; lower-case site ids `[a-z0-9_-]`, token optional, max 512 chars). `Guide/DeepLinkRouter` handles links at launch (`Application.absoluteURL`) and while running (`deepLinkActivated`): checks the site exists, stores the token unverified (`Core/GateTokenStore`), raises `GuideEvents.SiteVisited(…, Qr, token)` and opens Home → site → on-site guide (from the AR scene it goes back to Home first). `Editor/AndroidManifestSetup` generates `Assets/Plugins/Android/AndroidManifest.xml` from `AppConfig` (launcher, `singleTask`, both intent filters with `autoVerify` on the App Link, location permissions) and sets the Android entry point to the classic Activity.
+- Decisions locked in: the manifest is generated from `AppConfig` — scheme and App Link host live only there (`appLinkHost` is a placeholder until Track B). Unity's `UnityPlayerActivity` (not GameActivity) is the entry point, matching the manifest.
+- Deviations from the plan: none.
+- Open questions / follow-ups: App Link verification needs `/.well-known/assetlinks.json` on the real host (Track B). Until then the https link opens a chooser or the browser; `dharohar://` works.
+- Verified by: batchmode setup + Android player script compile, zero `error CS`.
+
+### [Phase 3 / Step 6] Tests: haversine, geofence hysteresis, deep links - done
+- What changed: `GeoTests` (Delhi→Mumbai and 1° latitude distances, cardinal bearings, offset round trip, geofence enter/exit with the hysteresis band, 10 m minimum margin, monitor site/POI events and inaccurate-fix rejection on the bundled manifest, nearby-site detection), `DeepLinkTests` (custom scheme, App Link with encoded token, case handling, 11 rejected forms incl. wrong host/scheme/path and path traversal, empty/oversized tokens), `AutoPlayQueueTests` (once per visit, queue while busy, manual play counts).
+- Decisions locked in: none new.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 70/70 passed.
