@@ -178,3 +178,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: device check of the animation.
 - Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 4 / Step 5] Tests: trails, badges, store round-trip, duplicates - done
+- What changed: `PassportTests` (unverified geo stamp without token, no duplicate stamps and QR token attached later, round trip through disk incl. trail/quiz/badge/pending, corrupt file backup, trail completion awards its badge once, remote progress never stamps, first/three-site badges, five passed quizzes with failed ones not counting).
+- Decisions locked in: none new.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 78/78 passed.
