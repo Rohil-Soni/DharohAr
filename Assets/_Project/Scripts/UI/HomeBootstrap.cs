@@ -13,6 +13,7 @@ namespace DharohAR.UI
             AppState.SetMode(AppMode.Home);
             Router = ScreenRouter.Create("HomeCanvas");
             Router.RootBack += Application.Quit;
+            CaptionBar.Create(Router.Overlay, UiKit.Padding);
             Router.SetRoot<CatalogScreen>();
             if (!string.IsNullOrEmpty(AppState.CurrentSiteId)) Router.Push<SiteDetailScreen>(AppState.CurrentSiteId);
         }

@@ -65,8 +65,57 @@ namespace DharohAR.UI
             _next = UiKit.Button("Next", nav, L.Get("tour.next"), () => Context?.Tour.Next());
         }
 
-        /// <summary>Extra rows between the text and the navigation (narration, era slider).</summary>
-        protected virtual void BuildControls(Transform card) { }
+        Button _listen;
+        Slider _progress;
+        bool _settingProgress;
+
+        void BuildControls(Transform card)
+        {
+            var row = UiKit.Rect("Narration", card);
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = UiKit.TouchTarget * 0.8f;
+            var h = UiKit.Row(row);
+            h.childForceExpandWidth = false;
+            _listen = UiKit.Button("Listen", row, L.Get("tour.play"), ToggleNarration, primary: false);
+            _listen.GetComponent<LayoutElement>().preferredWidth = 300f;
+            _progress = UiKit.Slider("Progress", row, 0f, 1f, false);
+            _progress.GetComponent<LayoutElement>().flexibleWidth = 1f;
+            _progress.onValueChanged.AddListener(v =>
+            {
+                if (!_settingProgress) NarrationPlayer.Instance.Seek(v);
+            });
+        }
+
+        void ToggleNarration()
+        {
+            var player = NarrationPlayer.Instance;
+            var poi = Context?.Tour?.CurrentPoi;
+            if (poi == null) return;
+            if (player.Current != null && player.Current.Id == poi.Id) player.TogglePause();
+            else player.Play(NarrationFor(poi, Context.SiteId));
+        }
+
+        /// <summary>Narration for a POI in the current language. Audio only if recorded in that language.</summary>
+        public static NarrationItem NarrationFor(PoiInfo poi, string siteId, bool showCaption = false)
+        {
+            var lang = AppState.Language;
+            var audio = poi.Audio != null && poi.Audio.Has(lang)
+                ? ContentService.Provider.ResolveAsset(siteId, poi.Audio[lang])
+                : null;
+            return new NarrationItem { Id = poi.Id, Text = L.Of(poi.Text), AudioUri = audio, ShowCaption = showCaption };
+        }
+
+        void Update()
+        {
+            if (_listen == null) return;
+            var player = NarrationPlayer.Instance;
+            var poiId = Context?.Tour?.CurrentPoi?.Id;
+            var mine = player.Current != null && player.Current.Id == poiId;
+            var key = !mine ? "tour.play" : player.State == NarrationState.Paused ? "tour.resume" : "tour.pause";
+            _listen.SetLabel(L.Get(key));
+            _settingProgress = true;
+            _progress.value = mine ? player.Normalized : 0f;
+            _settingProgress = false;
+        }
 
         protected override void OnShow(object args)
         {
@@ -78,11 +127,14 @@ namespace DharohAR.UI
 
         protected override void OnHide()
         {
+            if (NarrationPlayer.Existing != null) NarrationPlayer.Existing.Stop();
             if (Context?.Tour != null) Context.Tour.PoiChanged -= ShowPoi;
         }
 
-        protected virtual void ShowPoi(PoiInfo poi)
+        void ShowPoi(PoiInfo poi)
         {
+            var player = NarrationPlayer.Instance;
+            if (player.Current != null && (poi == null || player.Current.Id != poi.Id)) player.Stop();
             var seq = Context.Tour.Sequence;
             _step.text = seq == null ? "" : L.Format("tour.step", seq.Index + 1, seq.Count);
             _title.text = poi == null ? "" : L.Of(poi.Title);

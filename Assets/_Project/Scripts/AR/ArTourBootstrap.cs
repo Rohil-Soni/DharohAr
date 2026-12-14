@@ -31,6 +31,7 @@ namespace DharohAR.AR
 
             _router = ScreenRouter.Create("ArCanvas");
             _router.RootBack += SceneNames.LoadHome;
+            CaptionBar.Create(_router.Overlay, UiKit.Padding + 680f);
             _router.SetRoot<OnboardingScreen>();
             _context.Placement.Placed += _ => _router.SetRoot<TourOverlayScreen>(_context);
             _context.Placement.Cleared += () => _router.SetRoot<OnboardingScreen>().SetPlaneFound(_planeFound);

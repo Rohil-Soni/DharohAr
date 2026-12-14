@@ -80,3 +80,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: hotspot "prefab" is a code-built object (see Phase 1 Step 3 decision).
 - Open questions / follow-ups: none.
 - Verified by: batchmode setup + compile, zero `error CS`.
+
+### [Phase 2 / Step 4] NarrationPlayer - done
+- What changed: `Core/NarrationPlayer` (one per scene, created on first use): `Play(NarrationItem)` always stops what was playing first; loads MP3 through `UnityWebRequestMultimedia`; play/pause/resume/seek/stop; position, duration and a 0..1 progress; `Started`/`Finished`/`StateChanged`; `OutputLevel()` for the talking animation later. With no audio (or if the audio fails to load) it runs a caption-only timer (2.6 words/s, at least 3 s) so progress, pause and seek still work. `UI/CaptionBar` shows the caption of items that ask for it (both scenes). Tour card: Listen / Pause / Resume button and a seekable progress slider; changing POI stops the narration. `UiKit.Slider` helper.
+- Decisions locked in: POI audio is played only if it exists **in the current language** (no English audio under Hindi captions); otherwise captions only. Remote tour narration starts when the visitor taps Listen (no auto-play in the remote tour). Guide answers (Phase 5) go through the same player.
+- Deviations from the plan: none.
+- Open questions / follow-ups: the sample site has no audio files yet, so on the phone narration is captions-only.
+- Verified by: batchmode compile, zero `error CS`.

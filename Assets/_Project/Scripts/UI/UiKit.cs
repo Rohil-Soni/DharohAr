@@ -144,6 +144,35 @@ namespace DharohAR.UI
             return content;
         }
 
+        /// <summary>Horizontal slider with a large handle.</summary>
+        public static Slider Slider(string name, Transform parent, float min, float max, bool wholeNumbers)
+        {
+            var root = Rect(name, parent);
+            root.gameObject.AddComponent<LayoutElement>().preferredHeight = 96f;
+            var track = Panel("Track", root, new Color(1f, 1f, 1f, 0.18f));
+            track.rectTransform.Anchor(new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(24, -8), new Vector2(-24, 8));
+            var fillArea = Rect("FillArea", root).Anchor(new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(24, -8), new Vector2(-24, 8));
+            var fill = Panel("Fill", fillArea, Accent);
+            fill.rectTransform.sizeDelta = Vector2.zero;
+            var handleArea = Rect("HandleArea", root).Anchor(Vector2.zero, Vector2.one, new Vector2(24, 0), new Vector2(-24, 0));
+            var handle = Panel("Handle", handleArea, Color.white);
+            handle.rectTransform.sizeDelta = new Vector2(56, 0);
+            handle.rectTransform.anchorMin = new Vector2(0, 0.15f);
+            handle.rectTransform.anchorMax = new Vector2(0, 0.85f);
+            var slider = root.gameObject.AddComponent<Slider>();
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
+            slider.minValue = min;
+            slider.maxValue = max;
+            slider.wholeNumbers = wholeNumbers;
+            slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
+            // Make the whole row hittable, not just the thin track.
+            var hit = root.gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0);
+            return slider;
+        }
+
         /// <summary>Screen-space overlay canvas scaled for phones (1080x1920 reference, portrait).</summary>
         public static Canvas CreateCanvas(string name, int sortOrder = 0)
         {
