@@ -164,3 +164,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 4 / Step 3] Trail progress and badges - done
+- What changed: `PassportStore.RecordPoiSeen` adds a POI to every trail that contains it and awards the trail's badge when all its POIs are seen; global badges `first_site` (1 stamp), `three_sites` (3), `five_quizzes` (5 quizzes passed). `Passport/PassportService` wires it up: `GuideEvents.SiteVisited` → stamp (geo, or QR with its token), `GuideEvents.PoiArrived` → trail progress, and `SeePoi` for remote hotspots; stamps and badges are queued as celebrations for whichever scene is open. `Passport/BadgeNames` + passport/badge strings in `L`.
+- Decisions locked in: **remote progress counts toward trails, never toward stamps** — only `SiteVisited` (on-site geofence or gate QR) stamps. Badges are awarded once (per site for trail badges).
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
