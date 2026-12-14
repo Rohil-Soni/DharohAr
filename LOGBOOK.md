@@ -31,3 +31,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: the original GLBs and logo couldn't be copied (old repo gone), so the chunks are generated placeholders and there's no `AppLogo.png` yet.
 - Open questions / follow-ups: real chunk models, logo and test coordinates (Human tasks #1).
 - Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 1 / Step 5] Core: Log, AppState, AppConfig, install id - done
+- What changed: `InstallId` (random GUID in PlayerPrefs, created on first read). `Log`, `AppState` (mode, site, POI, language, level, `Changed` event), `AppConfig` and `SceneNames` came in with Step 3 because the Home scene needed them.
+- Decisions locked in: the install id is a random GUID and is the only identity the app ever has (no account, no device ids). `Log.Info` compiles out of release builds; `Warn`/`Error` always log.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
