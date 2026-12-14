@@ -1,0 +1,4 @@
+<linker>
+    <!-- Manifest and passport models are created by Newtonsoft through reflection. -->
+    <assembly fullname="DharohAR" preserve="all"/>
+</linker>

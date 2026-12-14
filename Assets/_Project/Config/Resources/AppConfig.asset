@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6e0fb97ad979f2aca817f420eedc959, type: 3}
+  m_Name: AppConfig
+  m_EditorClassIdentifier: DharohAR::DharohAR.Core.AppConfig
+  sitesFolder: Sites
+  fallbackSiteId: temple1
+  apiBaseUrl: https://api.example.invalid
+  appLinkHost: api.example.invalid
+  deepLinkScheme: dharohar
+  chunkCheckInterval: 0.5
+  chunkUnloadHysteresis: 1.25
+  minScale: 0.01
+  maxScale: 1

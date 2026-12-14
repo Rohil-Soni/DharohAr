@@ -1,0 +1,435 @@
+{
+  "id": "temple1",
+  "version": 1,
+  "name": {
+    "en": "Temple 1",
+    "hi": "मंदिर 1"
+  },
+  "description": {
+    "en": "[placeholder] A sample stone temple used to test the app.",
+    "hi": "[placeholder] ऐप जाँचने के लिए एक नमूना पत्थर का मंदिर।"
+  },
+  "location": {
+    "lat": 0.0,
+    "lng": 0.0,
+    "radius_m": 150
+  },
+  "model": {
+    "scale": 0.05,
+    "defaultEra": "today",
+    "eras": [
+      {
+        "id": "today",
+        "label": {
+          "en": "Today",
+          "hi": "आज"
+        },
+        "yearLabel": {
+          "en": "2025",
+          "hi": "2025"
+        },
+        "source": {
+          "en": "[placeholder] Survey photographs, 2025.",
+          "hi": "[placeholder] सर्वेक्षण तस्वीरें, 2025।"
+        },
+        "chunks": [
+          {
+            "id": "base",
+            "path": "chunks/Structure_Base.glb",
+            "sha256": "9f41bc3a0adcfbdcf67953c425237d1ca29966686fd30b0f1f8a43b9ea35a5f5",
+            "bytes": 1672,
+            "priority": 0,
+            "loadDistance": -1
+          },
+          {
+            "id": "main",
+            "path": "chunks/Structure_main.glb",
+            "sha256": "69add9534832fe982d574739dae7dab64b70a5ed9a90df4b185e672634089407",
+            "bytes": 1676,
+            "priority": 1,
+            "loadDistance": -1
+          },
+          {
+            "id": "pillar1",
+            "path": "chunks/Structure_Pillar1.glb",
+            "sha256": "57d0948cdedb57b1194fdead35ca7b7ac676fe69d9e4c18cccd0f3e1991fb966",
+            "bytes": 5580,
+            "priority": 2,
+            "loadDistance": 3
+          },
+          {
+            "id": "pillar2",
+            "path": "chunks/Structure_Pillar2.glb",
+            "sha256": "dc7ca6d44061653c429fd66be33fb4e9c13eaf9590bede7173b2b904961cc97c",
+            "bytes": 5580,
+            "priority": 2,
+            "loadDistance": 3
+          },
+          {
+            "id": "pillar3",
+            "path": "chunks/Structure_Pillar3.glb",
+            "sha256": "07707e17cc596cf50e251fe01804ddefa94686998bcad06729d596fef608ca44",
+            "bytes": 5580,
+            "priority": 2,
+            "loadDistance": 3
+          },
+          {
+            "id": "pillar4",
+            "path": "chunks/Structure_Pillar4.glb",
+            "sha256": "ea4443e180b4164d2d11b6ac4d53a7c03c34d7344ed9e56c7a2184733d4268d5",
+            "bytes": 5580,
+            "priority": 2,
+            "loadDistance": 3
+          },
+          {
+            "id": "roof",
+            "path": "chunks/Structure_Roof.glb",
+            "sha256": "93902c0d915f043fd26704c1af2a27c0183e7f7d364441ddf11dfc884a1769b6",
+            "bytes": 2008,
+            "priority": 3,
+            "loadDistance": 6
+          }
+        ]
+      },
+      {
+        "id": "restored",
+        "label": {
+          "en": "Restored",
+          "hi": "पुनर्निर्मित"
+        },
+        "yearLabel": {
+          "en": "c. 1500 CE",
+          "hi": "लगभग 1500 ई."
+        },
+        "source": {
+          "en": "[placeholder] Cite the restoration study here.",
+          "hi": "[placeholder] यहाँ पुनर्निर्माण अध्ययन का स्रोत लिखें।"
+        },
+        "tint": [
+          1.0,
+          0.93,
+          0.8
+        ],
+        "chunks": [
+          {
+            "id": "base",
+            "path": "chunks/Structure_Base.glb",
+            "sha256": "9f41bc3a0adcfbdcf67953c425237d1ca29966686fd30b0f1f8a43b9ea35a5f5",
+            "bytes": 1672,
+            "priority": 0,
+            "loadDistance": -1
+          },
+          {
+            "id": "main",
+            "path": "chunks/Structure_main.glb",
+            "sha256": "69add9534832fe982d574739dae7dab64b70a5ed9a90df4b185e672634089407",
+            "bytes": 1676,
+            "priority": 1,
+            "loadDistance": -1
+          },
+          {
+            "id": "pillar1",
+            "path": "chunks/Structure_Pillar1.glb",
+            "sha256": "57d0948cdedb57b1194fdead35ca7b7ac676fe69d9e4c18cccd0f3e1991fb966",
+            "bytes": 5580,
+            "priority": 2,
+            "loadDistance": 3
+          },
+          {
+            "id": "pillar2",
+            "path": "chunks/Structure_Pillar2.glb",
+            "sha256": "dc7ca6d44061653c429fd66be33fb4e9c13eaf9590bede7173b2b904961cc97c",
+            "bytes": 5580,
+            "priority": 2,
+            "loadDistance": 3
+          },
+          {
+            "id": "pillar3",
+            "path": "chunks/Structure_Pillar3.glb",
+            "sha256": "07707e17cc596cf50e251fe01804ddefa94686998bcad06729d596fef608ca44",
+            "bytes": 5580,
+            "priority": 2,
+            "loadDistance": 3
+          },
+          {
+            "id": "pillar4",
+            "path": "chunks/Structure_Pillar4.glb",
+            "sha256": "ea4443e180b4164d2d11b6ac4d53a7c03c34d7344ed9e56c7a2184733d4268d5",
+            "bytes": 5580,
+            "priority": 2,
+            "loadDistance": 3
+          },
+          {
+            "id": "roof",
+            "path": "chunks/Structure_Roof.glb",
+            "sha256": "93902c0d915f043fd26704c1af2a27c0183e7f7d364441ddf11dfc884a1769b6",
+            "bytes": 2008,
+            "priority": 3,
+            "loadDistance": 6
+          }
+        ]
+      },
+      {
+        "id": "original",
+        "label": {
+          "en": "Original colours",
+          "hi": "मूल रंग"
+        },
+        "yearLabel": {
+          "en": "c. 1200 CE",
+          "hi": "लगभग 1200 ई."
+        },
+        "source": {
+          "en": "[placeholder] Cite the pigment analysis here.",
+          "hi": "[placeholder] यहाँ रंग विश्लेषण का स्रोत लिखें।"
+        },
+        "tint": [
+          1.0,
+          0.55,
+          0.45
+        ],
+        "chunks": [
+          {
+            "id": "base",
+            "path": "chunks/Structure_Base.glb",
+            "sha256": "9f41bc3a0adcfbdcf67953c425237d1ca29966686fd30b0f1f8a43b9ea35a5f5",
+            "bytes": 1672,
+            "priority": 0,
+            "loadDistance": -1
+          },
+          {
+            "id": "main",
+            "path": "chunks/Structure_main.glb",
+            "sha256": "69add9534832fe982d574739dae7dab64b70a5ed9a90df4b185e672634089407",
+            "bytes": 1676,
+            "priority": 1,
+            "loadDistance": -1
+          },
+          {
+            "id": "pillar1",
+            "path": "chunks/Structure_Pillar1.glb",
+            "sha256": "57d0948cdedb57b1194fdead35ca7b7ac676fe69d9e4c18cccd0f3e1991fb966",
+            "bytes": 5580,
+            "priority": 2,
+            "loadDistance": 3
+          },
+          {
+            "id": "pillar2",
+            "path": "chunks/Structure_Pillar2.glb",
+            "sha256": "dc7ca6d44061653c429fd66be33fb4e9c13eaf9590bede7173b2b904961cc97c",
+            "bytes": 5580,
+            "priority": 2,
+            "loadDistance": 3
+          },
+          {
+            "id": "pillar3",
+            "path": "chunks/Structure_Pillar3.glb",
+            "sha256": "07707e17cc596cf50e251fe01804ddefa94686998bcad06729d596fef608ca44",
+            "bytes": 5580,
+            "priority": 2,
+            "loadDistance": 3
+          },
+          {
+            "id": "pillar4",
+            "path": "chunks/Structure_Pillar4.glb",
+            "sha256": "ea4443e180b4164d2d11b6ac4d53a7c03c34d7344ed9e56c7a2184733d4268d5",
+            "bytes": 5580,
+            "priority": 2,
+            "loadDistance": 3
+          },
+          {
+            "id": "roof",
+            "path": "chunks/Structure_Roof.glb",
+            "sha256": "93902c0d915f043fd26704c1af2a27c0183e7f7d364441ddf11dfc884a1769b6",
+            "bytes": 2008,
+            "priority": 3,
+            "loadDistance": 6
+          }
+        ]
+      }
+    ]
+  },
+  "pois": [
+    {
+      "id": "gate",
+      "title": {
+        "en": "Main gate",
+        "hi": "मुख्य द्वार"
+      },
+      "text": {
+        "en": "[placeholder] The main gate faces east, so the first light of the day falls on the shrine.",
+        "hi": "[placeholder] मुख्य द्वार पूर्व की ओर है, इसलिए सुबह की पहली रोशनी गर्भगृह पर पड़ती है।"
+      },
+      "modelPosition": [
+        0.0,
+        0.8,
+        3.6
+      ],
+      "geo": {
+        "lat": 0.0,
+        "lng": 0.0
+      },
+      "arriveRadius_m": 15,
+      "quiz": [
+        {
+          "q": {
+            "en": "[placeholder] Which direction does the main gate face?",
+            "hi": "[placeholder] मुख्य द्वार किस दिशा की ओर है?"
+          },
+          "options": {
+            "en": [
+              "East",
+              "West",
+              "North",
+              "South"
+            ],
+            "hi": [
+              "पूर्व",
+              "पश्चिम",
+              "उत्तर",
+              "दक्षिण"
+            ]
+          },
+          "answerIndex": 0,
+          "explanation": {
+            "en": "[placeholder] It faces east, towards the sunrise.",
+            "hi": "[placeholder] यह पूर्व की ओर, सूर्योदय की दिशा में है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shrine",
+      "title": {
+        "en": "Inner shrine",
+        "hi": "गर्भगृह"
+      },
+      "text": {
+        "en": "[placeholder] The inner shrine is the heart of the temple, built from large sandstone blocks.",
+        "hi": "[placeholder] गर्भगृह मंदिर का हृदय है, जो बड़े बलुआ पत्थर के खंडों से बना है।"
+      },
+      "modelPosition": [
+        0.0,
+        2.2,
+        1.8
+      ],
+      "geo": {
+        "lat": 0.0,
+        "lng": 0.0
+      },
+      "arriveRadius_m": 12,
+      "quiz": [
+        {
+          "q": {
+            "en": "[placeholder] What stone is the inner shrine made of?",
+            "hi": "[placeholder] गर्भगृह किस पत्थर से बना है?"
+          },
+          "options": {
+            "en": [
+              "Marble",
+              "Sandstone",
+              "Granite",
+              "Brick"
+            ],
+            "hi": [
+              "संगमरमर",
+              "बलुआ पत्थर",
+              "ग्रेनाइट",
+              "ईंट"
+            ]
+          },
+          "answerIndex": 1,
+          "explanation": {
+            "en": "[placeholder] Large sandstone blocks.",
+            "hi": "[placeholder] बड़े बलुआ पत्थर के खंड।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pillars",
+      "title": {
+        "en": "Pillared hall",
+        "hi": "स्तंभ मंडप"
+      },
+      "text": {
+        "en": "[placeholder] Four carved pillars hold up the hall around the shrine.",
+        "hi": "[placeholder] चार नक्काशीदार स्तंभ गर्भगृह के चारों ओर के मंडप को थामे हुए हैं।"
+      },
+      "modelPosition": [
+        2.5,
+        1.6,
+        2.5
+      ],
+      "geo": {
+        "lat": 0.0,
+        "lng": 0.0
+      },
+      "arriveRadius_m": 12,
+      "quiz": [
+        {
+          "q": {
+            "en": "[placeholder] How many pillars hold up the hall?",
+            "hi": "[placeholder] मंडप को कितने स्तंभ थामे हुए हैं?"
+          },
+          "options": {
+            "en": [
+              "Two",
+              "Four",
+              "Six",
+              "Eight"
+            ],
+            "hi": [
+              "दो",
+              "चार",
+              "छह",
+              "आठ"
+            ]
+          },
+          "answerIndex": 1,
+          "explanation": {
+            "en": "[placeholder] There are four pillars.",
+            "hi": "[placeholder] चार स्तंभ हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "roof",
+      "title": {
+        "en": "Roof and spire",
+        "hi": "छत और शिखर"
+      },
+      "text": {
+        "en": "[placeholder] The stepped spire rises above the shrine and can be seen from far away.",
+        "hi": "[placeholder] सीढ़ीदार शिखर गर्भगृह के ऊपर उठता है और दूर से दिखाई देता है।"
+      },
+      "modelPosition": [
+        0.0,
+        5.6,
+        0.0
+      ],
+      "geo": {
+        "lat": 0.0,
+        "lng": 0.0
+      },
+      "arriveRadius_m": 15
+    }
+  ],
+  "trails": [
+    {
+      "id": "highlights",
+      "title": {
+        "en": "Highlights",
+        "hi": "मुख्य आकर्षण"
+      },
+      "poiIds": [
+        "gate",
+        "shrine",
+        "pillars",
+        "roof"
+      ],
+      "badge": "explorer"
+    }
+  ]
+}
