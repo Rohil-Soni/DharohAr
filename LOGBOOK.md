@@ -66,3 +66,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: the catalog comes from a generated index instead of a `Sites/*/manifest.json` glob (same reason).
 - Open questions / follow-ups: none.
 - Verified by: batchmode setup + compile, zero `error CS`.
+
+### [Phase 2 / Step 2] ScreenRouter and screens - done
+- What changed: `UI/ScreenRouter` (one canvas per scene, screen stack, Android Back = Escape, rebuilds every screen on a language change), `UI/ScreenBase`, `UI/UiKitScreens` (page layout), `UI/L` (UI strings in English and Hindi). Home: `CatalogScreen`, `SiteDetailScreen`, `SettingsScreen` (language). AR: `OnboardingScreen` ("Scan the floor" with a moving-phone hint, then "Tap to place" once a plane exists) and `TourOverlayScreen` (back, reset, language toggle; bottom area for the tour card). `Core/Preferences` saves language and level in PlayerPrefs and applies them before the first scene loads. `ArTourBootstrap` switches onboarding ↔ tour overlay on place/reset and keeps an `ArTourContext` for the screens.
+- Decisions locked in: UI text lives in `L` (key → en/hi); site content always comes from the manifest. Screens rebuild themselves from scratch on a language change instead of patching labels. Later phases extend screens through `SiteDetailScreen.ExtraActions` and `SettingsScreen.ExtraSettings` instead of editing them. Back from the AR root returns to Home; Back from the Home root quits.
+- Deviations from the plan: the language setting is stored by `Preferences` in this step (Step 5 adds the font).
+- Open questions / follow-ups: none.
+- Verified by: batchmode setup + compile, zero `error CS`.
