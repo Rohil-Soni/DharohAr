@@ -41,6 +41,15 @@ namespace DharohAR.UI
             ["tour.step"] = T("{0} of {1}", "{1} में से {0}"),
             ["tour.era"] = T("Time travel", "समय यात्रा"),
             ["tour.source"] = T("Source: {0}", "स्रोत: {0}"),
+            ["perm.allow"] = T("Allow", "अनुमति दें"),
+            ["perm.notNow"] = T("Not now", "अभी नहीं"),
+            ["perm.denied"] = T("Permission was not given. You can try again.", "अनुमति नहीं मिली। आप फिर से कोशिश कर सकते हैं।"),
+            ["perm.blocked"] = T("Permission is turned off. Turn it on in the phone's Settings → Apps → DharohAR → Permissions.",
+                "अनुमति बंद है। फ़ोन की सेटिंग्स → ऐप्स → DharohAR → अनुमतियाँ में इसे चालू करें।"),
+            ["perm.location.title"] = T("Use your location?", "अपनी लोकेशन इस्तेमाल करें?"),
+            ["perm.location.body"] = T(
+                "DharohAR uses your location only while the on-site guide is open, to show which places are near you and to play their story when you arrive. Your location isn't stored or tracked.",
+                "धरोहरAR आपकी लोकेशन सिर्फ़ तब इस्तेमाल करता है जब ऑन-साइट गाइड खुला हो, ताकि पास की जगहें दिखा सके और वहाँ पहुँचने पर उनकी कहानी सुना सके। आपकी लोकेशन न सहेजी जाती है, न ट्रैक की जाती है।"),
         };
 
         static LocalizedText T(string en, string hi) => new LocalizedText { ["en"] = en, ["hi"] = hi };

@@ -108,3 +108,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `Tools/unity.sh test` → 45/45 passed.
+
+### [Phase 3 / Step 1] Location permission flow - done
+- What changed: `Core/AppPermissions` (fine location and microphone; Android runtime permission with granted / denied / don't-ask-again; always granted in the editor). `UI/PermissionScreen` shows the rationale first (what it's for, that location isn't stored or tracked), then the system prompt; a blocked permission explains where to turn it on. `PermissionScreen.Ensure(...)` skips the rationale when already granted. `Editor/PlayerCompileCheck` + `Tools/unity.sh player` compiles the **Android player scripts** (device-only `#if UNITY_ANDROID` code included) without a full build.
+- Decisions locked in: location is only ever requested from the on-site guide, never at app start.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.
