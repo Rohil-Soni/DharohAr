@@ -52,3 +52,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: device check of streaming as you walk around the model.
 - Verified by: batchmode setup + compile, zero `error CS`.
+
+### [Phase 1 / Step 8] EditMode tests - done
+- What changed: test assembly `DharohAR.Tests.EditMode`. `ChunkSetTests` (no duplicate load, unload during load disposes the late result, cancelling loader, load while unloading, distance + hysteresis, bounds distance, always-loaded, concurrency cap in priority order, failure limit, dispose). `ManifestParserTests` (snake_case fields, bundled temple1 hashes/sizes/distances, era sources and placeholder marks, default-era fallback, rejection cases). `GltfChunkLoaderTests` loads the real `Structure_Base.glb` through glTFast and checks the model-space bounds. `GltfChunkLoader` uses glTFast's uninterrupted defer agent outside play mode; `Core/UnityObjects.Destroy` picks Destroy or DestroyImmediate.
+- Decisions locked in: state-machine tests run task continuations inline (`TestSupport.InlineContinuations`), so they don't depend on frames.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 22/22 passed.

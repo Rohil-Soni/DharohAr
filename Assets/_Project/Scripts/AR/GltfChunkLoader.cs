@@ -22,7 +22,8 @@ namespace DharohAR.AR
 
         public async Task<IChunkHandle> LoadAsync(ChunkInfo chunk, CancellationToken ct)
         {
-            var gltf = new GltfImport();
+            // The default defer agent is a DontDestroyOnLoad object, which only exists in play mode.
+            var gltf = new GltfImport(deferAgent: Application.isPlaying ? null : new UninterruptedDeferAgent());
             GameObject go = null;
             try
             {
@@ -42,7 +43,7 @@ namespace DharohAR.AR
                 if (!await gltf.InstantiateMainSceneAsync(go.transform, ct))
                 {
                     ct.ThrowIfCancellationRequested();
-                    UnityEngine.Object.Destroy(go);
+                    UnityObjects.Destroy(go);
                     gltf.Dispose();
                     return null;
                 }
@@ -51,7 +52,7 @@ namespace DharohAR.AR
             }
             catch
             {
-                if (go != null) UnityEngine.Object.Destroy(go);
+                if (go != null) UnityObjects.Destroy(go);
                 gltf.Dispose();
                 throw;
             }
@@ -79,7 +80,7 @@ namespace DharohAR.AR
 
         public void Dispose()
         {
-            if (_go != null) UnityEngine.Object.Destroy(_go);
+            if (_go != null) UnityObjects.Destroy(_go);
             _gltf.Dispose();
         }
 

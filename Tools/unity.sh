@@ -7,7 +7,7 @@ mkdir -p Logs TestResults
 case "${1:-compile}" in
   compile) "$UNITY" -batchmode -nographics -quit -projectPath . -logFile Logs/compile.log; LOG=Logs/compile.log ;;
   setup)   "$UNITY" -batchmode -nographics -quit -projectPath . -executeMethod DharohAR.EditorTools.ProjectSetup.RunAll -logFile Logs/setup.log; LOG=Logs/setup.log ;;
-  test)    "$UNITY" -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults TestResults/editmode.xml -logFile Logs/tests.log; LOG=Logs/tests.log ;;
+  test)    rm -f TestResults/editmode.xml; "$UNITY" -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults TestResults/editmode.xml -logFile Logs/tests.log; LOG=Logs/tests.log ;;
 esac
 CODE=$?
 echo "unity exit=$CODE"
