@@ -136,3 +136,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: on-site device check (needs the test coordinates).
 - Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 3 / Step 5] DeepLinkRouter and Android intent filters - done
+- What changed: `Core/DeepLink` parser (`dharohar://site/<id>?t=<token>` and `https://<appLinkHost>/s/<id>?t=<token>`; lower-case site ids `[a-z0-9_-]`, token optional, max 512 chars). `Guide/DeepLinkRouter` handles links at launch (`Application.absoluteURL`) and while running (`deepLinkActivated`): checks the site exists, stores the token unverified (`Core/GateTokenStore`), raises `GuideEvents.SiteVisited(…, Qr, token)` and opens Home → site → on-site guide (from the AR scene it goes back to Home first). `Editor/AndroidManifestSetup` generates `Assets/Plugins/Android/AndroidManifest.xml` from `AppConfig` (launcher, `singleTask`, both intent filters with `autoVerify` on the App Link, location permissions) and sets the Android entry point to the classic Activity.
+- Decisions locked in: the manifest is generated from `AppConfig` — scheme and App Link host live only there (`appLinkHost` is a placeholder until Track B). Unity's `UnityPlayerActivity` (not GameActivity) is the entry point, matching the manifest.
+- Deviations from the plan: none.
+- Open questions / follow-ups: App Link verification needs `/.well-known/assetlinks.json` on the real host (Track B). Until then the https link opens a chooser or the browser; `dharohar://` works.
+- Verified by: batchmode setup + Android player script compile, zero `error CS`.
