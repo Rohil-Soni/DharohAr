@@ -192,3 +192,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: Hindi recognition needs Google's Hindi speech pack or a connection on some phones; device check.
 - Verified by: batchmode setup + Android player script compile, zero `error CS` (the Java compiles in the Gradle build).
+
+### [Phase 5 / Step 2] IGuideService + OfflineGuideService - done
+- What changed: `Voice/IGuideService` (ask → answer text + optional audio URI + offline flag + remaining quota; quiz → questions), `Voice/OfflineGuideService` (answer is the localized "Live answers need an internet connection" message; quiz uses the POI's bundled questions, falls back to the whole site if the POI has none, shuffled, max 3), `Voice/VoiceServices` (guide service, speech recognizer, a per-run session id). Voice/quiz/level strings in `L`, plus `L.All(key)` to get a message in a specific language.
+- Decisions locked in: screens only talk to `IGuideService`; Track B adds an API implementation that falls back to this one offline.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.

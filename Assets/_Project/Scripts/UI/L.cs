@@ -7,7 +7,7 @@ namespace DharohAR.UI
     /// <summary>App UI strings in English and Hindi. Site content comes from the manifest instead.</summary>
     public static class L
     {
-        static readonly Dictionary<string, LocalizedText> Strings = new Dictionary<string, LocalizedText>
+        static readonly Dictionary<string, LocalizedText> Table = new Dictionary<string, LocalizedText>
         {
             ["app.title"] = T("DharohAR", "धरोहरAR"),
             ["app.tagline"] = T("Explore India's heritage in AR", "AR में भारत की धरोहर देखें"),
@@ -85,6 +85,42 @@ namespace DharohAR.UI
             ["badge.five_quizzes.desc"] = T("Passed five quizzes.", "पाँच क्विज़ पास किए।"),
             ["badge.explorer"] = T("Highlights explorer", "मुख्य आकर्षण खोजी"),
             ["badge.explorer.desc"] = T("Saw every place on the Highlights trail.", "मुख्य आकर्षण ट्रेल की हर जगह देखी।"),
+            ["voice.title"] = T("Ask the guide", "गाइड से पूछें"),
+            ["voice.open"] = T("Ask", "पूछें"),
+            ["voice.hold"] = T("Hold to talk", "बोलने के लिए दबाए रखें"),
+            ["voice.listening"] = T("Listening…", "सुन रहा हूँ…"),
+            ["voice.thinking"] = T("Thinking…", "सोच रहा हूँ…"),
+            ["voice.typeHint"] = T("Or type a question…", "या सवाल लिखें…"),
+            ["voice.send"] = T("Ask", "पूछें"),
+            ["voice.quiz"] = T("Quiz me", "मेरा क्विज़ लें"),
+            ["voice.youAsked"] = T("You asked: {0}", "आपने पूछा: {0}"),
+            ["voice.offline"] = T("Live answers need an internet connection. You can still take the quiz.",
+                "लाइव जवाबों के लिए इंटरनेट चाहिए। आप फिर भी क्विज़ खेल सकते हैं।"),
+            ["voice.intro"] = T("Hi! Ask me about this place, or tap Quiz me.", "नमस्ते! इस जगह के बारे में पूछें, या 'मेरा क्विज़ लें' दबाएँ।"),
+            ["voice.err.noMatch"] = T("I didn't catch that. Try again, a little closer.", "मैं समझ नहीं पाया। थोड़ा पास से फिर बोलें।"),
+            ["voice.err.permission"] = T("Microphone permission is off.", "माइक्रोफ़ोन की अनुमति बंद है।"),
+            ["voice.err.network"] = T("Speech recognition needs the language pack or a connection.", "बोली पहचानने के लिए भाषा पैक या इंटरनेट चाहिए।"),
+            ["voice.err.language"] = T("This language isn't available for speech on this phone. Type your question instead.",
+                "इस फ़ोन पर इस भाषा में बोली पहचान उपलब्ध नहीं है। सवाल लिखकर पूछें।"),
+            ["voice.err.device"] = T("Speaking needs an Android phone. Type your question instead.", "बोलने के लिए Android फ़ोन चाहिए। सवाल लिखकर पूछें।"),
+            ["voice.err.generic"] = T("Something went wrong with the microphone. Try again.", "माइक्रोफ़ोन में कुछ गड़बड़ हुई। फिर से कोशिश करें।"),
+            ["perm.mic.title"] = T("Use the microphone?", "माइक्रोफ़ोन इस्तेमाल करें?"),
+            ["perm.mic.body"] = T("The guide listens only while you hold the talk button, and turns your words into text on this phone.",
+                "गाइड सिर्फ़ तब सुनता है जब आप बोलने का बटन दबाए रखते हैं, और आपकी बात को इसी फ़ोन पर लिखे शब्दों में बदलता है।"),
+            ["settings.level"] = T("Guide level", "गाइड स्तर"),
+            ["level.Kids"] = T("Kids", "बच्चे"),
+            ["level.Student"] = T("Student", "विद्यार्थी"),
+            ["level.Enthusiast"] = T("Enthusiast", "शौक़ीन"),
+            ["quiz.title"] = T("Quiz", "क्विज़"),
+            ["quiz.progress"] = T("Question {0} of {1}", "{1} में से प्रश्न {0}"),
+            ["quiz.right"] = T("Right!", "सही!"),
+            ["quiz.wrong"] = T("Not quite. The answer is: {0}", "सही जवाब है: {0}"),
+            ["quiz.next"] = T("Next question", "अगला प्रश्न"),
+            ["quiz.finish"] = T("See score", "स्कोर देखें"),
+            ["quiz.score"] = T("You got {0} of {1}", "आपने {1} में से {0} सही किए"),
+            ["quiz.newBest"] = T("New best score saved to your passport.", "नया सबसे अच्छा स्कोर पासपोर्ट में सहेजा गया।"),
+            ["quiz.again"] = T("Play again", "फिर से खेलें"),
+            ["quiz.none"] = T("No quiz for this place yet.", "इस जगह के लिए अभी क्विज़ नहीं है।"),
             ["perm.allow"] = T("Allow", "अनुमति दें"),
             ["perm.notNow"] = T("Not now", "अभी नहीं"),
             ["perm.denied"] = T("Permission was not given. You can try again.", "अनुमति नहीं मिली। आप फिर से कोशिश कर सकते हैं।"),
@@ -98,8 +134,12 @@ namespace DharohAR.UI
 
         static LocalizedText T(string en, string hi) => new LocalizedText { ["en"] = en, ["hi"] = hi };
 
+        /// <summary>A string in every language (for messages spoken in a specific language).</summary>
+        public static LocalizedText All(string key) =>
+            Table.TryGetValue(key, out var text) ? text : new LocalizedText(key);
+
         public static string Get(string key) =>
-            Strings.TryGetValue(key, out var text) ? text.Get(AppState.Language) : key;
+            Table.TryGetValue(key, out var text) ? text.Get(AppState.Language) : key;
 
         public static string Format(string key, params object[] args) => string.Format(Get(key), args);
 
