@@ -199,3 +199,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 5 / Step 3] Push-to-talk, captions, typed fallback, level picker - done
+- What changed: `Voice/VoiceGuideScreen` (both modes): hold-to-talk button with idle / listening / thinking states (`UI/PushToTalkButton`; pulses with the mic level), partial results shown as "You asked: …", a typed-question field (`UiKit.InputField`) and the answer text. Answers go through `NarrationPlayer`, so they never overlap narration. Offline the answer is "Live answers need an internet connection", **captioned and spoken with the phone's own text-to-speech** (`Assets/Plugins/Android/TtsBridge.java`, `Voice/DeviceTextToSpeech`, `Core/ITextToSpeech`; `NarrationItem.Speak`). The Microphone permission goes through the rationale screen. Entry points (`Voice/VoiceEntry`): **Ask** in the AR tour's top bar (`TourOverlayScreen.ExtraTopBar`), **Ask the guide** on the on-site guide screen, and a **Guide level** picker (Kids / Student / Enthusiast) in Settings (`ScreenRouter.Refresh`).
+- Decisions locked in: device TTS is used only for guide answers and quiz prompts without recorded audio; POI narration without audio stays captions-only, as planned. TTS can't resume mid-sentence, so Resume restarts the answer. The question sent to the guide carries site, POI, language, level, session id and the anonymous install id — nothing else.
+- Deviations from the plan: added on-device text-to-speech so the offline message is actually spoken (the plan asks for "spoken and captioned", and there's no recorded audio for it).
+- Open questions / follow-ups: Hindi TTS depends on the phone having a Hindi voice; without one it's captions only.
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.

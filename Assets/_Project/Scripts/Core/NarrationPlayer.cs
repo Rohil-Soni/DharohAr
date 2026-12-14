@@ -22,6 +22,10 @@ namespace DharohAR.Core
         public Uri AudioUri;
         /// <summary>Show the text in the caption bar (false when the screen already shows it).</summary>
         public bool ShowCaption = true;
+        /// <summary>With no audio, speak the text with the device's text to speech if it can (guide answers).</summary>
+        public bool Speak;
+        /// <summary>Language tag for text to speech, e.g. en-IN or hi-IN.</summary>
+        public string LanguageTag = "en-IN";
     }
 
     /// <summary>
@@ -39,6 +43,12 @@ namespace DharohAR.Core
         float _captionPosition;
         float _captionDuration;
         float[] _samples;
+
+        /// <summary>Device text to speech, if the platform has one (set by the voice module).</summary>
+        public static ITextToSpeech TextToSpeech { get; set; }
+
+        bool _speaking;
+        float _elapsed;
 
         public static NarrationPlayer Instance
         {
@@ -94,7 +104,11 @@ namespace DharohAR.Core
             _captionPosition = 0f;
             Started?.Invoke(item);
             if (item.AudioUri != null) _ = LoadAndPlay(item);
-            else SetState(NarrationState.Playing);
+            else
+            {
+                StartSpeaking(item);
+                SetState(NarrationState.Playing);
+            }
         }
 
         async Task LoadAndPlay(NarrationItem item)
@@ -125,6 +139,7 @@ namespace DharohAR.Core
                 _source.clip = clip;
                 _source.Play();
             }
+            else StartSpeaking(item);
             SetState(NarrationState.Playing);
         }
 
@@ -132,6 +147,7 @@ namespace DharohAR.Core
         {
             if (State != NarrationState.Playing) return;
             if (HasAudio) _source.Pause();
+            StopSpeaking();
             SetState(NarrationState.Paused);
         }
 
@@ -139,6 +155,12 @@ namespace DharohAR.Core
         {
             if (State != NarrationState.Paused) return;
             if (HasAudio) _source.UnPause();
+            else if (Current != null && Current.Speak)
+            {
+                // Text to speech can't resume mid-sentence; it starts the answer again.
+                _captionPosition = 0f;
+                StartSpeaking(Current);
+            }
             SetState(NarrationState.Playing);
         }
 
@@ -161,6 +183,7 @@ namespace DharohAR.Core
         {
             CancelLoad();
             var had = Current != null;
+            StopSpeaking();
             if (_source != null) _source.Stop();
             ReleaseClip();
             Current = null;
@@ -188,8 +211,35 @@ namespace DharohAR.Core
                 if (!_source.isPlaying) Complete();
                 return;
             }
-            _captionPosition += Time.unscaledDeltaTime;
+            _captionPosition = Mathf.Min(_captionPosition + Time.unscaledDeltaTime, _captionDuration);
+            _elapsed += Time.unscaledDeltaTime;
+            // While text to speech is talking, its "done" callback ends the item; the timer is only a guard.
+            if (_speaking && _elapsed < _captionDuration * 3f) return;
             if (_captionPosition >= _captionDuration) Complete();
+        }
+
+        void StartSpeaking(NarrationItem item)
+        {
+            var tts = TextToSpeech;
+            if (!item.Speak || tts == null || !tts.Ready) return;
+            tts.Done -= OnSpeechDone;
+            tts.Done += OnSpeechDone;
+            _elapsed = 0f;
+            _speaking = tts.Speak(item.Text, item.LanguageTag, item.Id + "#" + Time.frameCount);
+        }
+
+        void StopSpeaking()
+        {
+            if (!_speaking) return;
+            _speaking = false;
+            TextToSpeech?.Stop();
+        }
+
+        void OnSpeechDone(string utteranceId)
+        {
+            if (!_speaking || State != NarrationState.Playing) return;
+            _speaking = false;
+            Complete();
         }
 
         void Complete()

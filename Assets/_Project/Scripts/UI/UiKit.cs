@@ -174,6 +174,30 @@ namespace DharohAR.UI
             return slider;
         }
 
+        /// <summary>Single-line text field with a placeholder.</summary>
+        public static TMP_InputField InputField(string name, Transform parent, string placeholder)
+        {
+            var bg = Panel(name, parent, Surface);
+            bg.gameObject.AddComponent<LayoutElement>().preferredHeight = TouchTarget;
+            var area = Rect("TextArea", bg.transform).Stretch(24f);
+            area.gameObject.AddComponent<RectMask2D>();
+            var ph = Text("Placeholder", area, placeholder, BodySize, TextAlignmentOptions.MidlineLeft, TextSecondary);
+            ph.rectTransform.Stretch();
+            ph.fontStyle = FontStyles.Italic;
+            var text = Text("Text", area, "", BodySize, TextAlignmentOptions.MidlineLeft);
+            text.rectTransform.Stretch();
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            var field = bg.gameObject.AddComponent<TMP_InputField>();
+            field.textViewport = area;
+            field.textComponent = text;
+            field.placeholder = ph;
+            field.targetGraphic = bg;
+            field.lineType = TMP_InputField.LineType.SingleLine;
+            field.characterLimit = 300;
+            field.fontAsset = text.font;
+            return field;
+        }
+
         /// <summary>Screen-space overlay canvas scaled for phones (1080x1920 reference, portrait).</summary>
         public static Canvas CreateCanvas(string name, int sortOrder = 0)
         {
