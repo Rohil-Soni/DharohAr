@@ -157,3 +157,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: badge rules landed with the store (used by it).
 - Open questions / follow-ups: none.
 - Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 4 / Step 2] IPassportSync + NoopPassportSync - done
+- What changed: `Passport/IPassportSync` (`SyncAsync(data)` → true when the server accepted the pending changes) and `NoopPassportSync` (Track A: always false, so changes stay pending). `PassportStore.ClearPending()` for after a successful sync.
+- Decisions locked in: the app never drops pending changes on its own; only a successful sync clears them.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
