@@ -95,6 +95,12 @@ namespace DharohAR.UI
             if (kb != null && kb.escapeKey.wasPressedThisFrame) Back();
         }
 
+        /// <summary>Rebuilds every screen (after a setting that changes how screens look).</summary>
+        public void Refresh()
+        {
+            foreach (var screen in _screens.Values) screen.Rebuild();
+        }
+
         void OnAppStateChanged()
         {
             if (_language == AppState.Language) return;

@@ -7,7 +7,8 @@ namespace DharohAR.EditorTools
 {
     /// <summary>
     /// Writes Assets/Plugins/Android/AndroidManifest.xml (Unity's custom main manifest) from AppConfig:
-    /// launcher activity, the dharohar:// deep link, the gate QR App Link host, and permissions.
+    /// launcher activity, the dharohar:// deep link, the gate QR App Link host, permissions and
+    /// the speech/TTS service queries.
     /// </summary>
     public static class AndroidManifestSetup
     {
@@ -25,6 +26,16 @@ namespace DharohAR.EditorTools
           xmlns:tools=""http://schemas.android.com/tools"">
   <uses-permission android:name=""android.permission.ACCESS_FINE_LOCATION"" />
   <uses-permission android:name=""android.permission.ACCESS_COARSE_LOCATION"" />
+  <uses-permission android:name=""android.permission.RECORD_AUDIO"" />
+  <!-- Android 11+ package visibility: the speech recognizer and text-to-speech services. -->
+  <queries>
+    <intent>
+      <action android:name=""android.speech.RecognitionService"" />
+    </intent>
+    <intent>
+      <action android:name=""android.intent.action.TTS_SERVICE"" />
+    </intent>
+  </queries>
   <application>
     <activity android:name=""com.unity3d.player.UnityPlayerActivity""
               android:theme=""@style/UnityThemeSelector""

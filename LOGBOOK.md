@@ -185,3 +185,45 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `Tools/unity.sh test` → 78/78 passed.
+
+### [Phase 5 / Step 1] Android SpeechRecognizer plugin and C# bridge - done
+- What changed: `Assets/Plugins/Android/SpeechBridge.java` (`com.babyops.dharohar.speech.SpeechBridge`: `SpeechRecognizer` on the UI thread, `en-IN`/`hi-IN`, partial results, prefer offline, start/stop/cancel, input level). `Voice/ISpeechToText` + `Voice/AndroidSpeechToText` (AndroidJavaProxy listener; callbacks are queued and raised on the Unity main thread; Android error codes mapped to friendly messages). The generated Android manifest adds `RECORD_AUDIO` and `<queries>` for the speech-recognition and TTS services (Android 11+ package visibility). The microphone uses the same rationale-then-prompt flow as location (`PermissionScreen.Ensure`, wired in Step 3).
+- Decisions locked in: speech becomes text **on the phone**; no audio is ever recorded or sent anywhere. The mic is open only while the talk button is held.
+- Deviations from the plan: none.
+- Open questions / follow-ups: Hindi recognition needs Google's Hindi speech pack or a connection on some phones; device check.
+- Verified by: batchmode setup + Android player script compile, zero `error CS` (the Java compiles in the Gradle build).
+
+### [Phase 5 / Step 2] IGuideService + OfflineGuideService - done
+- What changed: `Voice/IGuideService` (ask → answer text + optional audio URI + offline flag + remaining quota; quiz → questions), `Voice/OfflineGuideService` (answer is the localized "Live answers need an internet connection" message; quiz uses the POI's bundled questions, falls back to the whole site if the POI has none, shuffled, max 3), `Voice/VoiceServices` (guide service, speech recognizer, a per-run session id). Voice/quiz/level strings in `L`, plus `L.All(key)` to get a message in a specific language.
+- Decisions locked in: screens only talk to `IGuideService`; Track B adds an API implementation that falls back to this one offline.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 5 / Step 3] Push-to-talk, captions, typed fallback, level picker - done
+- What changed: `Voice/VoiceGuideScreen` (both modes): hold-to-talk button with idle / listening / thinking states (`UI/PushToTalkButton`; pulses with the mic level), partial results shown as "You asked: …", a typed-question field (`UiKit.InputField`) and the answer text. Answers go through `NarrationPlayer`, so they never overlap narration. Offline the answer is "Live answers need an internet connection", **captioned and spoken with the phone's own text-to-speech** (`Assets/Plugins/Android/TtsBridge.java`, `Voice/DeviceTextToSpeech`, `Core/ITextToSpeech`; `NarrationItem.Speak`). The Microphone permission goes through the rationale screen. Entry points (`Voice/VoiceEntry`): **Ask** in the AR tour's top bar (`TourOverlayScreen.ExtraTopBar`), **Ask the guide** on the on-site guide screen, and a **Guide level** picker (Kids / Student / Enthusiast) in Settings (`ScreenRouter.Refresh`).
+- Decisions locked in: device TTS is used only for guide answers and quiz prompts without recorded audio; POI narration without audio stays captions-only, as planned. TTS can't resume mid-sentence, so Resume restarts the answer. The question sent to the guide carries site, POI, language, level, session id and the anonymous install id — nothing else.
+- Deviations from the plan: added on-device text-to-speech so the offline message is actually spoken (the plan asks for "spoken and captioned", and there's no recorded audio for it).
+- Open questions / follow-ups: Hindi TTS depends on the phone having a Hindi voice; without one it's captions only.
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 5 / Step 4] Guide character - done
+- What changed: `Voice/GuideCharacter`: a round accent-coloured face built in code (generated circle sprite, no art assets) that blinks every few seconds, lifts its eyes while listening, and opens its mouth with `NarrationPlayer.OutputLevel()` — the real audio level for recorded answers, a gentle rhythm for spoken/captioned ones. Shown at the top of the voice guide screen.
+- Decisions locked in: placeholder character until there's real art; the audio-level hook stays the same.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 5 / Step 5] Quiz screen with score saved to the passport - done
+- What changed: `Voice/QuizSession` (answer once per question, must answer before moving on, score), `Voice/QuizScreen` ("Quiz me" from the voice guide: question N of M, four large answer buttons, right/wrong with the explanation, final score; each prompt and the feedback are spoken/captioned). The score goes to `PassportService.RecordQuiz` and "New best score saved to your passport" shows when it improves.
+- Decisions locked in: the quiz is for the current POI when one is selected, otherwise the whole site (key `siteId/site`).
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 5 / Step 6] Tests: quiz scoring, best-score update - done
+- What changed: `QuizTests` (scoring, a second answer is ignored and Next needs an answer, empty quiz, best score only improves and persists, site best is the max across quizzes, bad input clamped, offline quiz uses the POI's Hindi questions, site-wide quiz capped at 3 and fallback for a POI without questions, offline answer text in both languages).
+- Decisions locked in: none new.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 86/86 passed.

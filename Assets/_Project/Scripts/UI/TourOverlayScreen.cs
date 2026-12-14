@@ -22,6 +22,9 @@ namespace DharohAR.UI
 
         protected RectTransform Card { get; private set; }
 
+        /// <summary>Later phases add top-bar buttons here (the voice guide).</summary>
+        public static event System.Action<TourOverlayScreen, RectTransform, ArTourContext> ExtraTopBar;
+
         protected override void Build()
         {
             var top = UiKit.Rect("TopBar", transform).Anchor(new Vector2(0, 1), new Vector2(1, 1),
@@ -31,6 +34,7 @@ namespace DharohAR.UI
             UiKit.Button("Reset", top, L.Get("ar.reset"), () => Context?.Placement.ResetPlacement(), primary: false);
             UiKit.Button("Language", top, L.Get("settings.lang." + Preferences.NextLanguage()),
                 () => Preferences.SetLanguage(Preferences.NextLanguage()), primary: false);
+            ExtraTopBar?.Invoke(this, top, Context);
 
             var hintBg = UiKit.Panel("Hint", transform, UiKit.Scrim);
             hintBg.raycastTarget = false;
