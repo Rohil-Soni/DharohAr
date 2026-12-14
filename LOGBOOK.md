@@ -45,3 +45,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: gestures need a device check.
 - Verified by: batchmode setup + compile, zero `error CS`; device check pending.
+
+### [Phase 1 / Step 7] ChunkStreamer - done
+- What changed: `Content/SiteManifest` models (+ `LocalizedText`/`LocalizedList` with English fallback), `Content/ManifestParser` (Newtonsoft + validation), `Content/StreamingAssetsReader` (UnityWebRequest only; builds `file://` or `jar:file://` URIs). `AR/ChunkSet` is the per-era state machine (NotLoaded → Loading → Loaded → NotLoaded; Loading → Unloading → NotLoaded when unloaded mid-load: the load is cancelled and anything it produced is disposed), priority order, max 2 concurrent loads, 3 failures and it stops retrying. `AR/GltfChunkLoader` loads each GLB by URI with glTFast and computes its bounds in model space once loaded. `AR/ChunkStreamer` ticks the set every `chunkCheckInterval` while the monument is placed. `ArTourBootstrap` now reads the manifest and streams the default era under the placed monument. `link.xml` keeps the `DharohAR` assembly from being stripped (Newtonsoft creates the models by reflection).
+- Decisions locked in: distance is from the camera to the chunk **in model space**: to its loaded bounds, or before loading to its optional `center` (else the model origin). A loaded chunk unloads only past `loadDistance × chunkUnloadHysteresis` (1.25), so it doesn't flicker at the edge. Always-loaded chunks start loading as soon as the manifest is read, before placement.
+- Deviations from the plan: none.
+- Open questions / follow-ups: device check of streaming as you walk around the model.
+- Verified by: batchmode setup + compile, zero `error CS`.
