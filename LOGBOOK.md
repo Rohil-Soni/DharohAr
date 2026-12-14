@@ -143,3 +143,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: App Link verification needs `/.well-known/assetlinks.json` on the real host (Track B). Until then the https link opens a chooser or the browser; `dharohar://` works.
 - Verified by: batchmode setup + Android player script compile, zero `error CS`.
+
+### [Phase 3 / Step 6] Tests: haversine, geofence hysteresis, deep links - done
+- What changed: `GeoTests` (Delhi→Mumbai and 1° latitude distances, cardinal bearings, offset round trip, geofence enter/exit with the hysteresis band, 10 m minimum margin, monitor site/POI events and inaccurate-fix rejection on the bundled manifest, nearby-site detection), `DeepLinkTests` (custom scheme, App Link with encoded token, case handling, 11 rejected forms incl. wrong host/scheme/path and path traversal, empty/oversized tokens), `AutoPlayQueueTests` (once per visit, queue while busy, manual play counts).
+- Decisions locked in: none new.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 70/70 passed.
