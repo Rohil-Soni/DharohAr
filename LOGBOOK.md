@@ -185,3 +185,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `Tools/unity.sh test` → 78/78 passed.
+
+### [Phase 5 / Step 1] Android SpeechRecognizer plugin and C# bridge - done
+- What changed: `Assets/Plugins/Android/SpeechBridge.java` (`com.babyops.dharohar.speech.SpeechBridge`: `SpeechRecognizer` on the UI thread, `en-IN`/`hi-IN`, partial results, prefer offline, start/stop/cancel, input level). `Voice/ISpeechToText` + `Voice/AndroidSpeechToText` (AndroidJavaProxy listener; callbacks are queued and raised on the Unity main thread; Android error codes mapped to friendly messages). The generated Android manifest adds `RECORD_AUDIO` and `<queries>` for the speech-recognition and TTS services (Android 11+ package visibility). The microphone uses the same rationale-then-prompt flow as location (`PermissionScreen.Ensure`, wired in Step 3).
+- Decisions locked in: speech becomes text **on the phone**; no audio is ever recorded or sent anywhere. The mic is open only while the talk button is held.
+- Deviations from the plan: none.
+- Open questions / follow-ups: Hindi recognition needs Google's Hindi speech pack or a connection on some phones; device check.
+- Verified by: batchmode setup + Android player script compile, zero `error CS` (the Java compiles in the Gradle build).
