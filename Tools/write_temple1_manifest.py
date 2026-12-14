@@ -16,14 +16,16 @@ SITE = Path("Assets/StreamingAssets/Sites/temple1")
 CENTER = (0.0, 0.0)
 POI_OFFSETS_M = {"gate": (-45, 0), "shrine": (0, 0), "pillars": (20, 30), "roof": (40, -10)}
 
+# Ram Janmabhoomi Mandir model, split by Tools/convert_obj_chunks.py. Model space: entrance at +Z,
+# about 4.8 x 3.2 x 7.4 units. Distances are model-space metres (12 ≈ a tabletop model seen from ~60 cm).
 CHUNKS = [
-    ("base", "Structure_Base", 0, -1),
-    ("main", "Structure_main", 1, -1),
-    ("pillar1", "Structure_Pillar1", 2, 3),
-    ("pillar2", "Structure_Pillar2", 2, 3),
-    ("pillar3", "Structure_Pillar3", 2, 3),
-    ("pillar4", "Structure_Pillar4", 2, 3),
-    ("roof", "Structure_Roof", 3, 6),
+    ("base", "RamMandir_base", 0, -1),
+    ("main", "RamMandir_main", 1, -1),
+    ("spire", "RamMandir_spire", 2, -1),
+    ("detail_fl", "RamMandir_detail_fl", 3, 12),
+    ("detail_fr", "RamMandir_detail_fr", 3, 12),
+    ("detail_bl", "RamMandir_detail_bl", 3, 12),
+    ("detail_br", "RamMandir_detail_br", 3, 12),
 ]
 
 
@@ -80,28 +82,28 @@ manifest = {
         {"id": "gate", "title": {"en": "Main gate", "hi": "मुख्य द्वार"},
          "text": {"en": P + "The main gate faces east, so the first light of the day falls on the shrine.",
                   "hi": P + "मुख्य द्वार पूर्व की ओर है, इसलिए सुबह की पहली रोशनी गर्भगृह पर पड़ती है।"},
-         "modelPosition": [0.0, 0.8, 3.6], "geo": geo("gate"), "arriveRadius_m": 15,
+         "modelPosition": [0.0, 0.75, 2.7], "geo": geo("gate"), "arriveRadius_m": 15,
          "quiz": [quiz("Which direction does the main gate face?", "मुख्य द्वार किस दिशा की ओर है?",
                        ["East", "West", "North", "South"], ["पूर्व", "पश्चिम", "उत्तर", "दक्षिण"], 0,
                        "It faces east, towards the sunrise.", "यह पूर्व की ओर, सूर्योदय की दिशा में है।")]},
         {"id": "shrine", "title": {"en": "Inner shrine", "hi": "गर्भगृह"},
          "text": {"en": P + "The inner shrine is the heart of the temple, built from large sandstone blocks.",
                   "hi": P + "गर्भगृह मंदिर का हृदय है, जो बड़े बलुआ पत्थर के खंडों से बना है।"},
-         "modelPosition": [0.0, 2.2, 1.8], "geo": geo("shrine"), "arriveRadius_m": 12,
+         "modelPosition": [0.0, 1.6, -1.9], "geo": geo("shrine"), "arriveRadius_m": 12,
          "quiz": [quiz("What stone is the inner shrine made of?", "गर्भगृह किस पत्थर से बना है?",
                        ["Marble", "Sandstone", "Granite", "Brick"], ["संगमरमर", "बलुआ पत्थर", "ग्रेनाइट", "ईंट"], 1,
                        "Large sandstone blocks.", "बड़े बलुआ पत्थर के खंड।")]},
         {"id": "pillars", "title": {"en": "Pillared hall", "hi": "स्तंभ मंडप"},
          "text": {"en": P + "Four carved pillars hold up the hall around the shrine.",
                   "hi": P + "चार नक्काशीदार स्तंभ गर्भगृह के चारों ओर के मंडप को थामे हुए हैं।"},
-         "modelPosition": [2.5, 1.6, 2.5], "geo": geo("pillars"), "arriveRadius_m": 12,
+         "modelPosition": [1.3, 1.0, 0.5], "geo": geo("pillars"), "arriveRadius_m": 12,
          "quiz": [quiz("How many pillars hold up the hall?", "मंडप को कितने स्तंभ थामे हुए हैं?",
                        ["Two", "Four", "Six", "Eight"], ["दो", "चार", "छह", "आठ"], 1,
                        "There are four pillars.", "चार स्तंभ हैं।")]},
         {"id": "roof", "title": {"en": "Roof and spire", "hi": "छत और शिखर"},
          "text": {"en": P + "The stepped spire rises above the shrine and can be seen from far away.",
                   "hi": P + "सीढ़ीदार शिखर गर्भगृह के ऊपर उठता है और दूर से दिखाई देता है।"},
-         "modelPosition": [0.0, 5.6, 0.0], "geo": geo("roof"), "arriveRadius_m": 15},
+         "modelPosition": [0.0, 3.4, -2.56], "geo": geo("roof"), "arriveRadius_m": 15},
     ],
     "trails": [
         {"id": "highlights", "title": {"en": "Highlights", "hi": "मुख्य आकर्षण"},

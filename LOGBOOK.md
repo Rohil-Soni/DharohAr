@@ -227,3 +227,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `Tools/unity.sh test` → 86/86 passed.
+
+### [Sample content] Ram Janmabhoomi Mandir model as temple1's chunks - done
+- What changed: `Tools/convert_obj_chunks.py` converts the OBJ in `Assets/Models/ayodhya-ram-mandir.zip` (Prisma3D export, ~296k vertices, 310 parts, no materials) into 7 GLB chunks in `StreamingAssets/Sites/temple1/chunks/`: `base` (plinth), `main` (large structure), `spire` (all three always loaded, ~22k triangles together) and four detail quadrants `detail_fl/fr/bl/br` (carvings, pillars and statues — most of the triangles, 16k–47k each), streamed at `loadDistance` 12. The model is turned 180° so the entrance faces +Z (the visitor), centred, resting on y = 0, with flat sandstone colours per chunk since the OBJ has no materials. The 7 placeholder `Structure_*.glb` chunks are gone (the generator script stays because the converter reuses its GLB writer). POI hotspots moved onto the new model (gate at the entrance steps, shrine on the spire tower, pillared hall, spire top) and are smaller (0.35 model units). The source zip is git-ignored.
+- Decisions locked in: detail chunks load within 12 model-space metres, roughly a tabletop model at the default 0.05 scale seen from 60 cm, so normal viewing shows the full temple and the detail only drops out when you step well back or shrink it.
+- Deviations from the plan: none (replaces the placeholder chunks).
+- Open questions / follow-ups: the model's source and licence aren't in the zip. It needs confirming before the repo is public with it, and the POI text is still placeholder.
+- Verified by: `Tools/unity.sh test` → 87/87 passed (incl. loading every bundled chunk through glTFast).

@@ -41,8 +41,10 @@ namespace DharohAR.Tests
             Assert.AreEqual(7, today.Chunks.Count);
             Assert.IsTrue(today.Chunks.Single(c => c.Id == "base").AlwaysLoaded);
             Assert.IsTrue(today.Chunks.Single(c => c.Id == "main").AlwaysLoaded);
-            Assert.IsTrue(today.Chunks.Where(c => c.Id.StartsWith("pillar")).All(c => c.LoadDistance == 3f));
-            Assert.AreEqual(6f, today.Chunks.Single(c => c.Id == "roof").LoadDistance);
+            Assert.IsTrue(today.Chunks.Single(c => c.Id == "spire").AlwaysLoaded);
+            var details = today.Chunks.Where(c => c.Id.StartsWith("detail_")).ToList();
+            Assert.AreEqual(4, details.Count);
+            Assert.IsTrue(details.All(c => c.LoadDistance == 12f));
 
             var folder = TestSupport.SiteFolder("temple1");
             using var sha = SHA256.Create();
