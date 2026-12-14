@@ -206,3 +206,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: added on-device text-to-speech so the offline message is actually spoken (the plan asks for "spoken and captioned", and there's no recorded audio for it).
 - Open questions / follow-ups: Hindi TTS depends on the phone having a Hindi voice; without one it's captions only.
 - Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 5 / Step 4] Guide character - done
+- What changed: `Voice/GuideCharacter`: a round accent-coloured face built in code (generated circle sprite, no art assets) that blinks every few seconds, lifts its eyes while listening, and opens its mouth with `NarrationPlayer.OutputLevel()` — the real audio level for recorded answers, a gentle rhythm for spoken/captioned ones. Shown at the top of the voice guide screen.
+- Decisions locked in: placeholder character until there's real art; the audio-level hook stays the same.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.

@@ -22,6 +22,7 @@ namespace DharohAR.Voice
         }
 
         VoiceGuideArgs A => Args as VoiceGuideArgs;
+        GuideCharacter _character;
         TextMeshProUGUI _asked;
         TextMeshProUGUI _answer;
         TextMeshProUGUI _talkLabel;
@@ -36,6 +37,7 @@ namespace DharohAR.Voice
             // Slightly see-through so the AR view stays faintly visible behind the guide.
             transform.Find("Background").GetComponent<Image>().color = new Color(0.07f, 0.07f, 0.09f, 0.94f);
 
+            _character = GuideCharacter.Create(body, 260f);
             _asked = UiKitScreens.Paragraph(body, "", UiKit.BodySize * 0.8f, UiKit.TextSecondary);
             _answer = UiKitScreens.Paragraph(body, L.Get("voice.intro"), UiKit.BodySize);
 
@@ -186,6 +188,7 @@ namespace DharohAR.Voice
             if (_talkLabel == null) return;
             _talkLabel.text = L.Get(mode == Mode.Listening ? "voice.listening" : mode == Mode.Thinking ? "voice.thinking" : "voice.hold");
             _talkBg.color = mode == Mode.Idle ? UiKit.Accent : mode == Mode.Listening ? new Color(0.95f, 0.3f, 0.2f) : UiKit.Surface;
+            _character.Listening = mode == Mode.Listening;
             _talkBg.rectTransform.localScale = Vector3.one;
         }
 
