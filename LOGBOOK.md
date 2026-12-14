@@ -220,3 +220,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 5 / Step 6] Tests: quiz scoring, best-score update - done
+- What changed: `QuizTests` (scoring, a second answer is ignored and Next needs an answer, empty quiz, best score only improves and persists, site best is the max across quizzes, bad input clamped, offline quiz uses the POI's Hindi questions, site-wide quiz capped at 3 and fallback for a POI without questions, offline answer text in both languages).
+- Decisions locked in: none new.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 86/86 passed.
