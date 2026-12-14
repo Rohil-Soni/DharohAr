@@ -15,6 +15,7 @@ namespace DharohAR.UI
             Router.RootBack += Application.Quit;
             CaptionBar.Create(Router.Overlay, UiKit.Padding);
             Router.SetRoot<CatalogScreen>();
+            gameObject.AddComponent<DharohAR.Guide.NearbySiteWatcher>().Init(Router);
             if (!string.IsNullOrEmpty(AppState.CurrentSiteId)) Router.Push<SiteDetailScreen>(AppState.CurrentSiteId);
         }
     }

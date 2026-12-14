@@ -129,3 +129,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: the real test coordinates (Human tasks #1).
 - Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 3 / Step 4] Guide screen with auto-play - done
+- What changed: `Guide/GuideScreen` (Home scene): site status ("You're at Temple 1" / "320 m from the site" / GPS status messages), POIs sorted by distance (refreshed every second) with a compass-relative bearing arrow (`UI/ArrowGraphic`, drawn as a mesh) and the distance, "Here" when inside a POI's arrival circle; tapping a POI plays it by hand. On arrival a POI's narration **auto-plays once per visit** (`Guide/AutoPlayQueue`: arrivals during playback wait in a queue; leaving the site starts a new visit); a now-playing card has Pause/Resume and Skip; captions show in the caption bar. Location and compass start when the guide opens (after the rationale/permission) and stop when it closes; narration pauses when the app goes to the background. `Guide/NearbySiteWatcher` shows a "You're at Temple 1 · Open guide" banner on Home, **only if location permission was already given**. `SiteDetailScreen` gets an "On-site guide" button (`Guide/GuideEntry`). `Guide/GuideEvents` (`SiteVisited`, `PoiArrived`) for the passport.
+- Decisions locked in: a "visit" lasts until I leave the site boundary (with hysteresis). A POI played by hand counts as played for that visit. Auto-play is foreground-only by design: location is never used in the background.
+- Deviations from the plan: none.
+- Open questions / follow-ups: on-site device check (needs the test coordinates).
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.
