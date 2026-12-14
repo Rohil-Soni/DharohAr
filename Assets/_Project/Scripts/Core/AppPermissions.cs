@@ -40,8 +40,10 @@ namespace DharohAR.Core
 #if UNITY_ANDROID && !UNITY_EDITOR
             var callbacks = new PermissionCallbacks();
             callbacks.PermissionGranted += _ => done?.Invoke(PermissionResult.Granted);
-            callbacks.PermissionDenied += _ => done?.Invoke(PermissionResult.Denied);
-            callbacks.PermissionDeniedAndDontAskAgain += _ => done?.Invoke(PermissionResult.DeniedDontAskAgain);
+            // After a denial, no rationale means the system won't ask again ("don't ask again" or policy).
+            callbacks.PermissionDenied += name => done?.Invoke(Permission.ShouldShowRequestPermissionRationale(name)
+                ? PermissionResult.Denied
+                : PermissionResult.DeniedDontAskAgain);
             Permission.RequestUserPermission(Name(permission), callbacks);
 #else
             done?.Invoke(PermissionResult.Granted);

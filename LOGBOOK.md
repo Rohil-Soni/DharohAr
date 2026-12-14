@@ -115,3 +115,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 3 / Step 2] LocationProvider and CompassProvider - done
+- What changed: `Guide/GeoFix`, `Guide/ILocationSource`, `Guide/LocationProvider` (Unity LocationService, 5 m accuracy / 1 m update distance, 20 s start timeout, statuses Starting/Running/TimedOut/Disabled/Denied/Failed, stops in the background and restarts on resume), `Guide/FakeLocationSource`, `Guide/CompassProvider` (smoothed true/magnetic heading, fake heading override), `Guide/LocationServices` (one persistent host; editor uses the fake source, development builds can switch to it). Replaced the obsolete "don't ask again" callback with `ShouldShowRequestPermissionRationale`.
+- Decisions locked in: location and compass run only while something asks for them (the guide, the Home site check), never in the background.
+- Deviations from the plan: none.
+- Open questions / follow-ups: `Input.location` / `Input.compass` are used with "Input System only" input handling; they're separate from the legacy input manager and should work, but it needs a device check.
+- Verified by: Android player script compile, zero `error CS`.
