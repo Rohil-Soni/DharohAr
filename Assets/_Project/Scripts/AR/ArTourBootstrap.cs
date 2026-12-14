@@ -28,10 +28,11 @@ namespace DharohAR.AR
             _context.Placement.Configure(FindFirstObjectByType<ARRaycastManager>(), FindFirstObjectByType<ARAnchorManager>(), cam);
             _context.Streamer = gameObject.AddComponent<ChunkStreamer>();
             _context.Tour = gameObject.AddComponent<TourController>();
+            _context.Eras = gameObject.AddComponent<EraSwitcher>();
 
             _router = ScreenRouter.Create("ArCanvas");
             _router.RootBack += SceneNames.LoadHome;
-            CaptionBar.Create(_router.Overlay, UiKit.Padding + 680f);
+            CaptionBar.Create(_router.Overlay, UiKit.Padding + 940f);
             _router.SetRoot<OnboardingScreen>();
             _context.Placement.Placed += _ => _router.SetRoot<TourOverlayScreen>(_context);
             _context.Placement.Cleared += () => _router.SetRoot<OnboardingScreen>().SetPlaneFound(_planeFound);
@@ -48,10 +49,9 @@ namespace DharohAR.AR
                 _context.Manifest = manifest;
                 AppState.SetSite(siteId);
                 _context.Placement.SetDefaultScale(manifest.Model.Scale);
-                var era = manifest.FindEra(manifest.Model.DefaultEra);
-                var loader = new GltfChunkLoader(_context.Placement.Root,
+                _context.Streamer.Attach(_context.Placement.Root, Camera.main.transform);
+                _context.Eras.Init(manifest, _context.Placement.Root, _context.Streamer,
                     c => content.ResolveAsset(siteId, string.IsNullOrEmpty(c.Url) ? c.Path : c.Url));
-                _context.Streamer.Begin(new ChunkSet(era.Chunks, loader), _context.Placement.Root, Camera.main.transform);
                 _context.Tour.Init(manifest, _context.Placement, Camera.main);
             }
             catch (OperationCanceledException)

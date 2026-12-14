@@ -94,3 +94,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: the font came from the local Noto install instead of a download (same font, same OFL licence).
 - Open questions / follow-ups: **TextMeshPro has no Indic shaping.** With the matra fix Hindi is readable, but conjuncts show a visible halant and some marks may sit imperfectly. If that isn't good enough on the phone, the fix is UI Toolkit's advanced text generator (which shapes Devanagari) for the long Hindi texts, or pre-shaped text. Device check needed.
 - Verified by: batchmode setup + compile, zero `error CS`.
+
+### [Phase 2 / Step 6] EraSwitcher (time travel) - done
+- What changed: `AR/EraSwitch` (pure logic: the next era's set loads in the background and replaces the current one only when its always-loaded chunks are ready; the old set is disposed; a newer request disposes a pending one), `AR/EraSwitcher` (one container per era under the monument root, so hotspots on the root never move; on switch it shows the new container, hides/disposes the old one and blends the colour over 0.4 s). `ChunkSet` gained `Tint` (applied to every chunk, also ones loaded later) and `Disposed`; `IChunkHandle.SetTint` (glTFast `baseColorFactor` through a property block). `ChunkStreamer` now just follows the active set (`Attach` + `SetActiveSet`). Tour card: "Time travel: Restored · c. 1500 CE" label, era slider and the era's source line.
+- Decisions locked in: only one era's chunks stay loaded once a switch finishes. The "cross-fade" is a colour blend plus an instant geometry swap when the new era is ready (no empty frame); a true alpha cross-fade would need transparent material variants of every chunk, which isn't worth it for v1. Era order on the slider = manifest order.
+- Deviations from the plan: cross-fade is a colour blend (above).
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 22/22 (tests moved the fake loader into `FakeChunkLoader.cs`).

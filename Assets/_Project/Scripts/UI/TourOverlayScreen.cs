@@ -42,7 +42,7 @@ namespace DharohAR.UI
 
             var card = UiKit.Panel("Card", transform, UiKit.Surface);
             Card = card.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0),
-                new Vector2(UiKit.Padding, UiKit.Padding), new Vector2(-UiKit.Padding, UiKit.Padding + 640f));
+                new Vector2(UiKit.Padding, UiKit.Padding), new Vector2(-UiKit.Padding, UiKit.Padding + 900f));
             var col = UiKit.Column(card.transform, 16f, 32f);
             col.childForceExpandHeight = false;
 
@@ -83,6 +83,39 @@ namespace DharohAR.UI
             {
                 if (!_settingProgress) NarrationPlayer.Instance.Seek(v);
             });
+
+            _eraLabel = UiKit.Text("EraLabel", card, "", UiKit.BodySize * 0.8f, TextAlignmentOptions.Left, UiKit.TextPrimary);
+            _eraSlider = UiKit.Slider("EraSlider", card, 0f, 1f, true);
+            _eraSlider.onValueChanged.AddListener(v =>
+            {
+                var eras = Context?.Manifest?.Model.Eras;
+                if (_settingEra || eras == null) return;
+                var i = Mathf.Clamp(Mathf.RoundToInt(v), 0, eras.Count - 1);
+                Context.Eras.SwitchTo(eras[i].Id);
+            });
+            _eraSource = UiKit.Text("EraSource", card, "", UiKit.BodySize * 0.6f, TextAlignmentOptions.Left, UiKit.TextSecondary);
+        }
+
+        TextMeshProUGUI _eraLabel;
+        TextMeshProUGUI _eraSource;
+        Slider _eraSlider;
+        bool _settingEra;
+
+        void ShowEra(EraInfo era)
+        {
+            var eras = Context?.Manifest?.Model.Eras;
+            var show = era != null && eras != null && eras.Count > 1;
+            _eraLabel.gameObject.SetActive(show);
+            _eraSlider.gameObject.SetActive(show);
+            _eraSource.gameObject.SetActive(show && era.Source != null);
+            if (!show) return;
+            var year = era.YearLabel != null ? " · " + L.Of(era.YearLabel) : "";
+            _eraLabel.text = $"{L.Get("tour.era")}: <b>{L.Of(era.Label)}</b>{year}";
+            _eraSource.text = era.Source != null ? L.Format("tour.source", L.Of(era.Source)) : "";
+            _settingEra = true;
+            _eraSlider.maxValue = eras.Count - 1;
+            _eraSlider.value = eras.IndexOf(era);
+            _settingEra = false;
         }
 
         void ToggleNarration()
@@ -121,6 +154,8 @@ namespace DharohAR.UI
         {
             if (_hint != null) Destroy(_hint.transform.parent.gameObject, 6f);
             if (Context?.Tour == null) return;
+            Context.Eras.EraChanged += ShowEra;
+            ShowEra(Context.Eras.CurrentEra);
             Context.Tour.PoiChanged += ShowPoi;
             ShowPoi(Context.Tour.CurrentPoi);
         }
@@ -129,6 +164,7 @@ namespace DharohAR.UI
         {
             if (NarrationPlayer.Existing != null) NarrationPlayer.Existing.Stop();
             if (Context?.Tour != null) Context.Tour.PoiChanged -= ShowPoi;
+            if (Context?.Eras != null) Context.Eras.EraChanged -= ShowEra;
         }
 
         void ShowPoi(PoiInfo poi)

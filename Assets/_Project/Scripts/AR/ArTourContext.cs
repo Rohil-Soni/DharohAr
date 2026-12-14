@@ -11,5 +11,6 @@ namespace DharohAR.AR
         public PlacementController Placement;
         public ChunkStreamer Streamer;
         public TourController Tour;
+        public EraSwitcher Eras;
     }
 }
