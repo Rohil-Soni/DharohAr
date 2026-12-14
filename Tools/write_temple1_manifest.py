@@ -5,10 +5,16 @@ Re-run after replacing any chunk file so sha256/bytes stay right
 (or use DharohAR > Update Manifest Hashes in the Unity menu).
 """
 import hashlib
+import math
 import json
 from pathlib import Path
 
 SITE = Path("Assets/StreamingAssets/Sites/temple1")
+
+# Test location: set CENTER to a place you can walk to, then re-run this script.
+# POIs are placed around it by metre offsets (north, east) so they don't all trigger at once.
+CENTER = (0.0, 0.0)
+POI_OFFSETS_M = {"gate": (-45, 0), "shrine": (0, 0), "pillars": (20, 30), "roof": (40, -10)}
 
 CHUNKS = [
     ("base", "Structure_Base", 0, -1),
@@ -34,6 +40,13 @@ def chunk_list():
 P = "[placeholder] "
 
 
+def geo(poi_id):
+    north, east = POI_OFFSETS_M[poi_id]
+    lat = CENTER[0] + north / 6371008.8 * 180 / math.pi
+    lng = CENTER[1] + east / (6371008.8 * math.cos(math.radians(CENTER[0]))) * 180 / math.pi
+    return {"lat": round(lat, 7), "lng": round(lng, 7)}
+
+
 def quiz(q_en, q_hi, opts_en, opts_hi, answer, exp_en, exp_hi):
     return {"q": {"en": P + q_en, "hi": P + q_hi}, "options": {"en": opts_en, "hi": opts_hi},
             "answerIndex": answer, "explanation": {"en": P + exp_en, "hi": P + exp_hi}}
@@ -45,7 +58,7 @@ manifest = {
     "name": {"en": "Temple 1", "hi": "मंदिर 1"},
     "description": {"en": P + "A sample stone temple used to test the app.",
                     "hi": P + "ऐप जाँचने के लिए एक नमूना पत्थर का मंदिर।"},
-    "location": {"lat": 0.0, "lng": 0.0, "radius_m": 150},
+    "location": {"lat": CENTER[0], "lng": CENTER[1], "radius_m": 150},
     "model": {
         "scale": 0.05,
         "defaultEra": "today",
@@ -67,28 +80,28 @@ manifest = {
         {"id": "gate", "title": {"en": "Main gate", "hi": "मुख्य द्वार"},
          "text": {"en": P + "The main gate faces east, so the first light of the day falls on the shrine.",
                   "hi": P + "मुख्य द्वार पूर्व की ओर है, इसलिए सुबह की पहली रोशनी गर्भगृह पर पड़ती है।"},
-         "modelPosition": [0.0, 0.8, 3.6], "geo": {"lat": 0.0, "lng": 0.0}, "arriveRadius_m": 15,
+         "modelPosition": [0.0, 0.8, 3.6], "geo": geo("gate"), "arriveRadius_m": 15,
          "quiz": [quiz("Which direction does the main gate face?", "मुख्य द्वार किस दिशा की ओर है?",
                        ["East", "West", "North", "South"], ["पूर्व", "पश्चिम", "उत्तर", "दक्षिण"], 0,
                        "It faces east, towards the sunrise.", "यह पूर्व की ओर, सूर्योदय की दिशा में है।")]},
         {"id": "shrine", "title": {"en": "Inner shrine", "hi": "गर्भगृह"},
          "text": {"en": P + "The inner shrine is the heart of the temple, built from large sandstone blocks.",
                   "hi": P + "गर्भगृह मंदिर का हृदय है, जो बड़े बलुआ पत्थर के खंडों से बना है।"},
-         "modelPosition": [0.0, 2.2, 1.8], "geo": {"lat": 0.0, "lng": 0.0}, "arriveRadius_m": 12,
+         "modelPosition": [0.0, 2.2, 1.8], "geo": geo("shrine"), "arriveRadius_m": 12,
          "quiz": [quiz("What stone is the inner shrine made of?", "गर्भगृह किस पत्थर से बना है?",
                        ["Marble", "Sandstone", "Granite", "Brick"], ["संगमरमर", "बलुआ पत्थर", "ग्रेनाइट", "ईंट"], 1,
                        "Large sandstone blocks.", "बड़े बलुआ पत्थर के खंड।")]},
         {"id": "pillars", "title": {"en": "Pillared hall", "hi": "स्तंभ मंडप"},
          "text": {"en": P + "Four carved pillars hold up the hall around the shrine.",
                   "hi": P + "चार नक्काशीदार स्तंभ गर्भगृह के चारों ओर के मंडप को थामे हुए हैं।"},
-         "modelPosition": [2.5, 1.6, 2.5], "geo": {"lat": 0.0, "lng": 0.0}, "arriveRadius_m": 12,
+         "modelPosition": [2.5, 1.6, 2.5], "geo": geo("pillars"), "arriveRadius_m": 12,
          "quiz": [quiz("How many pillars hold up the hall?", "मंडप को कितने स्तंभ थामे हुए हैं?",
                        ["Two", "Four", "Six", "Eight"], ["दो", "चार", "छह", "आठ"], 1,
                        "There are four pillars.", "चार स्तंभ हैं।")]},
         {"id": "roof", "title": {"en": "Roof and spire", "hi": "छत और शिखर"},
          "text": {"en": P + "The stepped spire rises above the shrine and can be seen from far away.",
                   "hi": P + "सीढ़ीदार शिखर गर्भगृह के ऊपर उठता है और दूर से दिखाई देता है।"},
-         "modelPosition": [0.0, 5.6, 0.0], "geo": {"lat": 0.0, "lng": 0.0}, "arriveRadius_m": 15},
+         "modelPosition": [0.0, 5.6, 0.0], "geo": geo("roof"), "arriveRadius_m": 15},
     ],
     "trails": [
         {"id": "highlights", "title": {"en": "Highlights", "hi": "मुख्य आकर्षण"},

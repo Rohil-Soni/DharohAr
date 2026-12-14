@@ -122,3 +122,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: `Input.location` / `Input.compass` are used with "Input System only" input handling; they're separate from the legacy input manager and should work, but it needs a device check.
 - Verified by: Android player script compile, zero `error CS`.
+
+### [Phase 3 / Step 3] GeofenceMonitor and fake location - done
+- What changed: `Guide/GeoMath` (haversine distance, initial bearing, metre offsets), `Guide/Geofence` (circle with hysteresis: enter at the radius, leave beyond radius + max(10 m, 25 %)), `Guide/GeofenceMonitor` (site boundary + an arrival circle per POI, ignores fixes worse than 50 m, distance and bearing to each POI), `Guide/NearbySiteDetector` (which catalog site I'm inside), `Guide/FakeLocationPanel` (editor/dev-build buttons: outside the site, site centre, at each POI; real/fake toggle on dev builds). The sample manifest's POIs now sit at metre offsets around the site centre (`CENTER` in `Tools/write_temple1_manifest.py`), so they don't all trigger at once.
+- Decisions locked in: to test on site, change `CENTER` in `Tools/write_temple1_manifest.py` and re-run it — the POIs move with it.
+- Deviations from the plan: none.
+- Open questions / follow-ups: the real test coordinates (Human tasks #1).
+- Verified by: batchmode compile, zero `error CS`.
