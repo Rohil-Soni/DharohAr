@@ -22,6 +22,8 @@ namespace DharohAR.AR
         /// <summary>Bounds in the monument root's local (model) space.</summary>
         Bounds LocalBounds { get; }
         void SetVisible(bool visible);
+        /// <summary>Multiplies the chunk's base colours (placeholder era tints).</summary>
+        void SetTint(Color tint);
     }
 
     public interface IChunkLoader
@@ -63,6 +65,8 @@ namespace DharohAR.AR
         public int MaxConcurrentLoads = 2;
         public IReadOnlyList<ChunkSlot> Slots => _slots;
         public event Action<ChunkSlot> ChunkLoaded;
+        public event Action Disposed;
+        public bool IsDisposed => _disposed;
 
         public ChunkSet(IEnumerable<ChunkInfo> chunks, IChunkLoader loader)
         {
@@ -204,12 +208,21 @@ namespace DharohAR.AR
 
             s.Handle = handle;
             s.State = ChunkState.Loaded;
+            if (_tint != Color.white) handle.SetTint(_tint);
             ChunkLoaded?.Invoke(s);
         }
 
-        public void SetVisible(bool visible)
+        Color _tint = Color.white;
+
+        /// <summary>Tint for every loaded chunk and every chunk loaded later.</summary>
+        public Color Tint
         {
-            foreach (var s in _slots) s.Handle?.SetVisible(visible);
+            get => _tint;
+            set
+            {
+                _tint = value;
+                foreach (var s in _slots) s.Handle?.SetTint(value);
+            }
         }
 
         public void UnloadAll()
@@ -222,6 +235,7 @@ namespace DharohAR.AR
             if (_disposed) return;
             UnloadAll();
             _disposed = true;
+            Disposed?.Invoke();
         }
     }
 }

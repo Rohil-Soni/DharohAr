@@ -59,3 +59,178 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `Tools/unity.sh test` → 22/22 passed.
+
+### [Phase 2 / Step 1] IContentProvider + LocalContentProvider - done
+- What changed: `Content/IContentProvider` (catalog, manifest, asset URI), `Content/LocalContentProvider` (bundled sites through `UnityWebRequest`, manifests cached in memory), `Content/ContentService.Provider` (the one place that picks the provider). `Editor/SiteIndexTool` writes `StreamingAssets/Sites/index.json` before every build, from setup and from **DharohAR → Update Site Index**. Setup also refreshes manifest hashes. `ArTourBootstrap` now goes through the provider.
+- Decisions locked in: the bundled catalog is `Sites/index.json` (`{"Sites": [ids]}`), because folders inside an APK can't be listed. A site folder name must equal its manifest `id`.
+- Deviations from the plan: the catalog comes from a generated index instead of a `Sites/*/manifest.json` glob (same reason).
+- Open questions / follow-ups: none.
+- Verified by: batchmode setup + compile, zero `error CS`.
+
+### [Phase 2 / Step 2] ScreenRouter and screens - done
+- What changed: `UI/ScreenRouter` (one canvas per scene, screen stack, Android Back = Escape, rebuilds every screen on a language change), `UI/ScreenBase`, `UI/UiKitScreens` (page layout), `UI/L` (UI strings in English and Hindi). Home: `CatalogScreen`, `SiteDetailScreen`, `SettingsScreen` (language). AR: `OnboardingScreen` ("Scan the floor" with a moving-phone hint, then "Tap to place" once a plane exists) and `TourOverlayScreen` (back, reset, language toggle; bottom area for the tour card). `Core/Preferences` saves language and level in PlayerPrefs and applies them before the first scene loads. `ArTourBootstrap` switches onboarding ↔ tour overlay on place/reset and keeps an `ArTourContext` for the screens.
+- Decisions locked in: UI text lives in `L` (key → en/hi); site content always comes from the manifest. Screens rebuild themselves from scratch on a language change instead of patching labels. Later phases extend screens through `SiteDetailScreen.ExtraActions` and `SettingsScreen.ExtraSettings` instead of editing them. Back from the AR root returns to Home; Back from the Home root quits.
+- Deviations from the plan: the language setting is stored by `Preferences` in this step (Step 5 adds the font).
+- Open questions / follow-ups: none.
+- Verified by: batchmode setup + compile, zero `error CS`.
+
+### [Phase 2 / Step 3] TourController and hotspots - done
+- What changed: `Tour/TourSequence` (ordered POI ids, next/previous/go-to), `Tour/Hotspot` (sphere marker at the POI's `modelPosition` under the monument root, pulses and turns accent-coloured when selected; collider used only for tap raycasts), `Tour/TourController` (creates hotspots, owns the sequence, sets `AppState` POI, raises `PoiChanged` and `HotspotOpened`). Placement's `TapInterceptor` sends taps that hit a hotspot to the tour; drags, twists and pinches that start on a hotspot still move the model. `TourOverlayScreen` now has the tour card: step "N of M", title, scrollable text, previous/next. Setup creates `Config/Resources/HotspotMaterial.mat` (URP Unlit) so the shader ships in builds.
+- Decisions locked in: tour order is the manifest's `pois` order. Hotspots are generated in code (no prefab), consistent with the code-built UI. `HotspotOpened` is the "remote hotspot opened" signal Phase 4 uses for trail progress.
+- Deviations from the plan: hotspot "prefab" is a code-built object (see Phase 1 Step 3 decision).
+- Open questions / follow-ups: none.
+- Verified by: batchmode setup + compile, zero `error CS`.
+
+### [Phase 2 / Step 4] NarrationPlayer - done
+- What changed: `Core/NarrationPlayer` (one per scene, created on first use): `Play(NarrationItem)` always stops what was playing first; loads MP3 through `UnityWebRequestMultimedia`; play/pause/resume/seek/stop; position, duration and a 0..1 progress; `Started`/`Finished`/`StateChanged`; `OutputLevel()` for the talking animation later. With no audio (or if the audio fails to load) it runs a caption-only timer (2.6 words/s, at least 3 s) so progress, pause and seek still work. `UI/CaptionBar` shows the caption of items that ask for it (both scenes). Tour card: Listen / Pause / Resume button and a seekable progress slider; changing POI stops the narration. `UiKit.Slider` helper.
+- Decisions locked in: POI audio is played only if it exists **in the current language** (no English audio under Hindi captions); otherwise captions only. Remote tour narration starts when the visitor taps Listen (no auto-play in the remote tour). Guide answers (Phase 5) go through the same player.
+- Deviations from the plan: none.
+- Open questions / follow-ups: the sample site has no audio files yet, so on the phone narration is captions-only.
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 2 / Step 5] Language setting and Devanagari font - done
+- What changed: Noto Sans Devanagari Regular (`Assets/_Project/Art/Fonts/`, SIL Open Font License 1.1, licence text next to it) and a dynamic TMP SDF font asset generated by `Editor/FontSetup`, registered as a **global TMP fallback** so every label renders Hindi without changing its font. `UI/DevanagariPreprocessor` moves the short-i matra (ि) before its consonant cluster, set on every `UiKit` text. The language setting itself (PlayerPrefs, Settings screen, AR toggle) came with Step 2 (`Core/Preferences`).
+- Decisions locked in: Latin text uses the TMP default font; Devanagari glyphs come from the fallback. Language codes are `en` and `hi`.
+- Deviations from the plan: the font came from the local Noto install instead of a download (same font, same OFL licence).
+- Open questions / follow-ups: **TextMeshPro has no Indic shaping.** With the matra fix Hindi is readable, but conjuncts show a visible halant and some marks may sit imperfectly. If that isn't good enough on the phone, the fix is UI Toolkit's advanced text generator (which shapes Devanagari) for the long Hindi texts, or pre-shaped text. Device check needed.
+- Verified by: batchmode setup + compile, zero `error CS`.
+
+### [Phase 2 / Step 6] EraSwitcher (time travel) - done
+- What changed: `AR/EraSwitch` (pure logic: the next era's set loads in the background and replaces the current one only when its always-loaded chunks are ready; the old set is disposed; a newer request disposes a pending one), `AR/EraSwitcher` (one container per era under the monument root, so hotspots on the root never move; on switch it shows the new container, hides/disposes the old one and blends the colour over 0.4 s). `ChunkSet` gained `Tint` (applied to every chunk, also ones loaded later) and `Disposed`; `IChunkHandle.SetTint` (glTFast `baseColorFactor` through a property block). `ChunkStreamer` now just follows the active set (`Attach` + `SetActiveSet`). Tour card: "Time travel: Restored · c. 1500 CE" label, era slider and the era's source line.
+- Decisions locked in: only one era's chunks stay loaded once a switch finishes. The "cross-fade" is a colour blend plus an instant geometry swap when the new era is ready (no empty frame); a true alpha cross-fade would need transparent material variants of every chunk, which isn't worth it for v1. Era order on the slider = manifest order.
+- Deviations from the plan: cross-fade is a colour blend (above).
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 22/22 (tests moved the fake loader into `FakeChunkLoader.cs`).
+
+### [Phase 2 / Step 7] Tests: language fallback, era switching - done
+- What changed: `LanguageTests` (missing/empty `hi` → `en`, any-language fallback, quiz options fallback, UI strings follow the app language, every bundled POI has Hindi, i-matra reordering cases, the Devanagari font asset covers Hindi glyphs and is a TMP fallback). `EraSwitchTests` (old era stays until the new one is ready, then only the new set is loaded; rapid switches dispose pending sets; going back to the current era cancels a pending switch; tint applies to chunks loaded later). `TourSequenceTests`, `LocalContentProviderTests` (catalog and manifest through UnityWebRequest, asset URI mapping).
+- Decisions locked in: none new.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 45/45 passed.
+
+### [Phase 3 / Step 1] Location permission flow - done
+- What changed: `Core/AppPermissions` (fine location and microphone; Android runtime permission with granted / denied / don't-ask-again; always granted in the editor). `UI/PermissionScreen` shows the rationale first (what it's for, that location isn't stored or tracked), then the system prompt; a blocked permission explains where to turn it on. `PermissionScreen.Ensure(...)` skips the rationale when already granted. `Editor/PlayerCompileCheck` + `Tools/unity.sh player` compiles the **Android player scripts** (device-only `#if UNITY_ANDROID` code included) without a full build.
+- Decisions locked in: location is only ever requested from the on-site guide, never at app start.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 3 / Step 2] LocationProvider and CompassProvider - done
+- What changed: `Guide/GeoFix`, `Guide/ILocationSource`, `Guide/LocationProvider` (Unity LocationService, 5 m accuracy / 1 m update distance, 20 s start timeout, statuses Starting/Running/TimedOut/Disabled/Denied/Failed, stops in the background and restarts on resume), `Guide/FakeLocationSource`, `Guide/CompassProvider` (smoothed true/magnetic heading, fake heading override), `Guide/LocationServices` (one persistent host; editor uses the fake source, development builds can switch to it). Replaced the obsolete "don't ask again" callback with `ShouldShowRequestPermissionRationale`.
+- Decisions locked in: location and compass run only while something asks for them (the guide, the Home site check), never in the background.
+- Deviations from the plan: none.
+- Open questions / follow-ups: `Input.location` / `Input.compass` are used with "Input System only" input handling; they're separate from the legacy input manager and should work, but it needs a device check.
+- Verified by: Android player script compile, zero `error CS`.
+
+### [Phase 3 / Step 3] GeofenceMonitor and fake location - done
+- What changed: `Guide/GeoMath` (haversine distance, initial bearing, metre offsets), `Guide/Geofence` (circle with hysteresis: enter at the radius, leave beyond radius + max(10 m, 25 %)), `Guide/GeofenceMonitor` (site boundary + an arrival circle per POI, ignores fixes worse than 50 m, distance and bearing to each POI), `Guide/NearbySiteDetector` (which catalog site I'm inside), `Guide/FakeLocationPanel` (editor/dev-build buttons: outside the site, site centre, at each POI; real/fake toggle on dev builds). The sample manifest's POIs now sit at metre offsets around the site centre (`CENTER` in `Tools/write_temple1_manifest.py`), so they don't all trigger at once.
+- Decisions locked in: to test on site, change `CENTER` in `Tools/write_temple1_manifest.py` and re-run it — the POIs move with it.
+- Deviations from the plan: none.
+- Open questions / follow-ups: the real test coordinates (Human tasks #1).
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 3 / Step 4] Guide screen with auto-play - done
+- What changed: `Guide/GuideScreen` (Home scene): site status ("You're at Temple 1" / "320 m from the site" / GPS status messages), POIs sorted by distance (refreshed every second) with a compass-relative bearing arrow (`UI/ArrowGraphic`, drawn as a mesh) and the distance, "Here" when inside a POI's arrival circle; tapping a POI plays it by hand. On arrival a POI's narration **auto-plays once per visit** (`Guide/AutoPlayQueue`: arrivals during playback wait in a queue; leaving the site starts a new visit); a now-playing card has Pause/Resume and Skip; captions show in the caption bar. Location and compass start when the guide opens (after the rationale/permission) and stop when it closes; narration pauses when the app goes to the background. `Guide/NearbySiteWatcher` shows a "You're at Temple 1 · Open guide" banner on Home, **only if location permission was already given**. `SiteDetailScreen` gets an "On-site guide" button (`Guide/GuideEntry`). `Guide/GuideEvents` (`SiteVisited`, `PoiArrived`) for the passport.
+- Decisions locked in: a "visit" lasts until I leave the site boundary (with hysteresis). A POI played by hand counts as played for that visit. Auto-play is foreground-only by design: location is never used in the background.
+- Deviations from the plan: none.
+- Open questions / follow-ups: on-site device check (needs the test coordinates).
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 3 / Step 5] DeepLinkRouter and Android intent filters - done
+- What changed: `Core/DeepLink` parser (`dharohar://site/<id>?t=<token>` and `https://<appLinkHost>/s/<id>?t=<token>`; lower-case site ids `[a-z0-9_-]`, token optional, max 512 chars). `Guide/DeepLinkRouter` handles links at launch (`Application.absoluteURL`) and while running (`deepLinkActivated`): checks the site exists, stores the token unverified (`Core/GateTokenStore`), raises `GuideEvents.SiteVisited(…, Qr, token)` and opens Home → site → on-site guide (from the AR scene it goes back to Home first). `Editor/AndroidManifestSetup` generates `Assets/Plugins/Android/AndroidManifest.xml` from `AppConfig` (launcher, `singleTask`, both intent filters with `autoVerify` on the App Link, location permissions) and sets the Android entry point to the classic Activity.
+- Decisions locked in: the manifest is generated from `AppConfig` — scheme and App Link host live only there (`appLinkHost` is a placeholder until Track B). Unity's `UnityPlayerActivity` (not GameActivity) is the entry point, matching the manifest.
+- Deviations from the plan: none.
+- Open questions / follow-ups: App Link verification needs `/.well-known/assetlinks.json` on the real host (Track B). Until then the https link opens a chooser or the browser; `dharohar://` works.
+- Verified by: batchmode setup + Android player script compile, zero `error CS`.
+
+### [Phase 3 / Step 6] Tests: haversine, geofence hysteresis, deep links - done
+- What changed: `GeoTests` (Delhi→Mumbai and 1° latitude distances, cardinal bearings, offset round trip, geofence enter/exit with the hysteresis band, 10 m minimum margin, monitor site/POI events and inaccurate-fix rejection on the bundled manifest, nearby-site detection), `DeepLinkTests` (custom scheme, App Link with encoded token, case handling, 11 rejected forms incl. wrong host/scheme/path and path traversal, empty/oversized tokens), `AutoPlayQueueTests` (once per visit, queue while busy, manual play counts).
+- Decisions locked in: none new.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 70/70 passed.
+
+### [Phase 4 / Step 1] PassportStore - done
+- What changed: `Passport/PassportData` (stamps, badges, trail progress, best quiz results, pending changes; no names, accounts or coordinates), `Passport/PassportStore` (JSON at `persistentDataPath/passport.json`, written through on every change via temp file + atomic replace, enums stored as names, UTC dates; an unreadable file is kept as `.corrupt` and the passport starts empty). Each stamp records `Method` (Geo/Qr) and `Verified = false`; one stamp per site — a later gate QR visit to a geo-stamped site only attaches the token. Every stamp/badge/quiz change is added once to the `Pending` queue for Track B sync. `Passport/BadgeRules` is here too because the store applies it on every write.
+- Decisions locked in: quiz results are keyed `siteId/poiId` (`siteId/site` for a whole-site quiz); a site's "best quiz score" is the best of those. Pass mark is 60 %.
+- Deviations from the plan: badge rules landed with the store (used by it).
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 4 / Step 2] IPassportSync + NoopPassportSync - done
+- What changed: `Passport/IPassportSync` (`SyncAsync(data)` → true when the server accepted the pending changes) and `NoopPassportSync` (Track A: always false, so changes stay pending). `PassportStore.ClearPending()` for after a successful sync.
+- Decisions locked in: the app never drops pending changes on its own; only a successful sync clears them.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 4 / Step 3] Trail progress and badges - done
+- What changed: `PassportStore.RecordPoiSeen` adds a POI to every trail that contains it and awards the trail's badge when all its POIs are seen; global badges `first_site` (1 stamp), `three_sites` (3), `five_quizzes` (5 quizzes passed). `Passport/PassportService` wires it up: `GuideEvents.SiteVisited` → stamp (geo, or QR with its token), `GuideEvents.PoiArrived` → trail progress, and `SeePoi` for remote hotspots; stamps and badges are queued as celebrations for whichever scene is open. `Passport/BadgeNames` + passport/badge strings in `L`.
+- Decisions locked in: **remote progress counts toward trails, never toward stamps** — only `SiteVisited` (on-site geofence or gate QR) stamps. Badges are awarded once (per site for trail badges).
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 4 / Step 4] Passport screen and stamp animation - done
+- What changed: `Passport/PassportScreen` (stamps with date and how they were earned, trail progress "N of M places", badges, best quiz score per site, and a privacy note), opened from a **Passport** button in the catalog header. `Passport/StampCelebration` on both scenes' overlay: the stamp drops in with a tilt and overshoot, then fades (badges in gold); queued celebrations play one after another. `ArTourBootstrap` sends opened hotspots to the passport as remote trail progress.
+- Decisions locked in: celebrations never block input (no raycasts).
+- Deviations from the plan: none.
+- Open questions / follow-ups: device check of the animation.
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 4 / Step 5] Tests: trails, badges, store round-trip, duplicates - done
+- What changed: `PassportTests` (unverified geo stamp without token, no duplicate stamps and QR token attached later, round trip through disk incl. trail/quiz/badge/pending, corrupt file backup, trail completion awards its badge once, remote progress never stamps, first/three-site badges, five passed quizzes with failed ones not counting).
+- Decisions locked in: none new.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 78/78 passed.
+
+### [Phase 5 / Step 1] Android SpeechRecognizer plugin and C# bridge - done
+- What changed: `Assets/Plugins/Android/SpeechBridge.java` (`com.babyops.dharohar.speech.SpeechBridge`: `SpeechRecognizer` on the UI thread, `en-IN`/`hi-IN`, partial results, prefer offline, start/stop/cancel, input level). `Voice/ISpeechToText` + `Voice/AndroidSpeechToText` (AndroidJavaProxy listener; callbacks are queued and raised on the Unity main thread; Android error codes mapped to friendly messages). The generated Android manifest adds `RECORD_AUDIO` and `<queries>` for the speech-recognition and TTS services (Android 11+ package visibility). The microphone uses the same rationale-then-prompt flow as location (`PermissionScreen.Ensure`, wired in Step 3).
+- Decisions locked in: speech becomes text **on the phone**; no audio is ever recorded or sent anywhere. The mic is open only while the talk button is held.
+- Deviations from the plan: none.
+- Open questions / follow-ups: Hindi recognition needs Google's Hindi speech pack or a connection on some phones; device check.
+- Verified by: batchmode setup + Android player script compile, zero `error CS` (the Java compiles in the Gradle build).
+
+### [Phase 5 / Step 2] IGuideService + OfflineGuideService - done
+- What changed: `Voice/IGuideService` (ask → answer text + optional audio URI + offline flag + remaining quota; quiz → questions), `Voice/OfflineGuideService` (answer is the localized "Live answers need an internet connection" message; quiz uses the POI's bundled questions, falls back to the whole site if the POI has none, shuffled, max 3), `Voice/VoiceServices` (guide service, speech recognizer, a per-run session id). Voice/quiz/level strings in `L`, plus `L.All(key)` to get a message in a specific language.
+- Decisions locked in: screens only talk to `IGuideService`; Track B adds an API implementation that falls back to this one offline.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 5 / Step 3] Push-to-talk, captions, typed fallback, level picker - done
+- What changed: `Voice/VoiceGuideScreen` (both modes): hold-to-talk button with idle / listening / thinking states (`UI/PushToTalkButton`; pulses with the mic level), partial results shown as "You asked: …", a typed-question field (`UiKit.InputField`) and the answer text. Answers go through `NarrationPlayer`, so they never overlap narration. Offline the answer is "Live answers need an internet connection", **captioned and spoken with the phone's own text-to-speech** (`Assets/Plugins/Android/TtsBridge.java`, `Voice/DeviceTextToSpeech`, `Core/ITextToSpeech`; `NarrationItem.Speak`). The Microphone permission goes through the rationale screen. Entry points (`Voice/VoiceEntry`): **Ask** in the AR tour's top bar (`TourOverlayScreen.ExtraTopBar`), **Ask the guide** on the on-site guide screen, and a **Guide level** picker (Kids / Student / Enthusiast) in Settings (`ScreenRouter.Refresh`).
+- Decisions locked in: device TTS is used only for guide answers and quiz prompts without recorded audio; POI narration without audio stays captions-only, as planned. TTS can't resume mid-sentence, so Resume restarts the answer. The question sent to the guide carries site, POI, language, level, session id and the anonymous install id — nothing else.
+- Deviations from the plan: added on-device text-to-speech so the offline message is actually spoken (the plan asks for "spoken and captioned", and there's no recorded audio for it).
+- Open questions / follow-ups: Hindi TTS depends on the phone having a Hindi voice; without one it's captions only.
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 5 / Step 4] Guide character - done
+- What changed: `Voice/GuideCharacter`: a round accent-coloured face built in code (generated circle sprite, no art assets) that blinks every few seconds, lifts its eyes while listening, and opens its mouth with `NarrationPlayer.OutputLevel()` — the real audio level for recorded answers, a gentle rhythm for spoken/captioned ones. Shown at the top of the voice guide screen.
+- Decisions locked in: placeholder character until there's real art; the audio-level hook stays the same.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 5 / Step 5] Quiz screen with score saved to the passport - done
+- What changed: `Voice/QuizSession` (answer once per question, must answer before moving on, score), `Voice/QuizScreen` ("Quiz me" from the voice guide: question N of M, four large answer buttons, right/wrong with the explanation, final score; each prompt and the feedback are spoken/captioned). The score goes to `PassportService.RecordQuiz` and "New best score saved to your passport" shows when it improves.
+- Decisions locked in: the quiz is for the current POI when one is selected, otherwise the whole site (key `siteId/site`).
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 5 / Step 6] Tests: quiz scoring, best-score update - done
+- What changed: `QuizTests` (scoring, a second answer is ignored and Next needs an answer, empty quiz, best score only improves and persists, site best is the max across quizzes, bad input clamped, offline quiz uses the POI's Hindi questions, site-wide quiz capped at 3 and fallback for a POI without questions, offline answer text in both languages).
+- Decisions locked in: none new.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 86/86 passed.
+
+### [Sample content] Ram Janmabhoomi Mandir model as temple1's chunks - done
+- What changed: `Tools/convert_obj_chunks.py` converts the OBJ in `Assets/Models/ayodhya-ram-mandir.zip` (Prisma3D export, ~296k vertices, 310 parts, no materials) into 7 GLB chunks in `StreamingAssets/Sites/temple1/chunks/`: `base` (plinth), `main` (large structure), `spire` (all three always loaded, ~22k triangles together) and four detail quadrants `detail_fl/fr/bl/br` (carvings, pillars and statues — most of the triangles, 16k–47k each), streamed at `loadDistance` 12. The model is turned 180° so the entrance faces +Z (the visitor), centred, resting on y = 0, with flat sandstone colours per chunk since the OBJ has no materials. The 7 placeholder `Structure_*.glb` chunks are gone (the generator script stays because the converter reuses its GLB writer). POI hotspots moved onto the new model (gate at the entrance steps, shrine on the spire tower, pillared hall, spire top) and are smaller (0.35 model units). The source zip is git-ignored.
+- Decisions locked in: detail chunks load within 12 model-space metres, roughly a tabletop model at the default 0.05 scale seen from 60 cm, so normal viewing shows the full temple and the detail only drops out when you step well back or shrink it.
+- Deviations from the plan: none (replaces the placeholder chunks).
+- Open questions / follow-ups: the model's source and licence aren't in the zip. It needs confirming before the repo is public with it, and the POI text is still placeholder.
+- Verified by: `Tools/unity.sh test` → 87/87 passed (incl. loading every bundled chunk through glTFast).
