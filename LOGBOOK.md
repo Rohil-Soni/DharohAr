@@ -171,3 +171,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 4 / Step 4] Passport screen and stamp animation - done
+- What changed: `Passport/PassportScreen` (stamps with date and how they were earned, trail progress "N of M places", badges, best quiz score per site, and a privacy note), opened from a **Passport** button in the catalog header. `Passport/StampCelebration` on both scenes' overlay: the stamp drops in with a tilt and overshoot, then fades (badges in gold); queued celebrations play one after another. `ArTourBootstrap` sends opened hotspots to the passport as remote trail progress.
+- Decisions locked in: celebrations never block input (no raycasts).
+- Deviations from the plan: none.
+- Open questions / follow-ups: device check of the animation.
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.

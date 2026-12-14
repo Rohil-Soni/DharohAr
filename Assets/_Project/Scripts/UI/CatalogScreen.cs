@@ -15,8 +15,11 @@ namespace DharohAR.UI
         protected override void Build()
         {
             _list = UiKitScreens.Page(transform, L.Get("app.title"), null, out _header);
+            var passport = UiKit.Button("Passport", _header, L.Get("passport.open"),
+                () => Router.Push<DharohAR.Passport.PassportScreen>(), primary: false);
+            passport.GetComponent<UnityEngine.UI.LayoutElement>().preferredWidth = 280f;
             var settings = UiKit.Button("Settings", _header, L.Get("common.settings"), () => Router.Push<SettingsScreen>(), primary: false);
-            settings.GetComponent<UnityEngine.UI.LayoutElement>().preferredWidth = 300f;
+            settings.GetComponent<UnityEngine.UI.LayoutElement>().preferredWidth = 280f;
         }
 
         protected override void OnShow(object args) => _ = Populate(args);

@@ -14,6 +14,7 @@ namespace DharohAR.UI
             Router = ScreenRouter.Create("HomeCanvas");
             Router.RootBack += Application.Quit;
             CaptionBar.Create(Router.Overlay, UiKit.Padding);
+            DharohAR.Passport.StampCelebration.Attach(Router);
             Router.SetRoot<CatalogScreen>();
             gameObject.AddComponent<DharohAR.Guide.NearbySiteWatcher>().Init(Router);
             if (!string.IsNullOrEmpty(AppState.CurrentSiteId)) Router.Push<SiteDetailScreen>(AppState.CurrentSiteId);
