@@ -150,3 +150,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `Tools/unity.sh test` → 70/70 passed.
+
+### [Phase 4 / Step 1] PassportStore - done
+- What changed: `Passport/PassportData` (stamps, badges, trail progress, best quiz results, pending changes; no names, accounts or coordinates), `Passport/PassportStore` (JSON at `persistentDataPath/passport.json`, written through on every change via temp file + atomic replace, enums stored as names, UTC dates; an unreadable file is kept as `.corrupt` and the passport starts empty). Each stamp records `Method` (Geo/Qr) and `Verified = false`; one stamp per site — a later gate QR visit to a geo-stamped site only attaches the token. Every stamp/badge/quiz change is added once to the `Pending` queue for Track B sync. `Passport/BadgeRules` is here too because the store applies it on every write.
+- Decisions locked in: quiz results are keyed `siteId/poiId` (`siteId/site` for a whole-site quiz); a site's "best quiz score" is the best of those. Pass mark is 60 %.
+- Deviations from the plan: badge rules landed with the store (used by it).
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
