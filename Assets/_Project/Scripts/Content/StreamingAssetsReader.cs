@@ -34,6 +34,14 @@ namespace DharohAR.Content
             return request.downloadHandler.data;
         }
 
+        /// <summary>Loads an MP3 (or other) clip. Works for StreamingAssets, cache files and URLs.</summary>
+        public static async Task<AudioClip> ReadAudioClipAsync(Uri uri, AudioType type = AudioType.MPEG, CancellationToken ct = default)
+        {
+            using var request = UnityWebRequestMultimedia.GetAudioClip(uri, type);
+            await Send(request, ct);
+            return DownloadHandlerAudioClip.GetContent(request);
+        }
+
         static Task Send(UnityWebRequest request, CancellationToken ct)
         {
             var tcs = new TaskCompletionSource<bool>();

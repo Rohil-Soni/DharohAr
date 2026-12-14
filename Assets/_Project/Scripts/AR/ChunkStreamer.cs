@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DharohAR.AR
 {
     /// <summary>
-    /// Drives a <see cref="ChunkSet"/> from the viewer's position in model space, every
+    /// Drives the active <see cref="ChunkSet"/> from the viewer's position in model space, every
     /// <see cref="AppConfig.chunkCheckInterval"/> seconds, while the monument is placed.
     /// </summary>
     public class ChunkStreamer : MonoBehaviour
@@ -15,14 +15,19 @@ namespace DharohAR.AR
 
         public ChunkSet Set { get; private set; }
 
-        public void Begin(ChunkSet set, Transform root, Transform viewer)
+        /// <summary>Sets the monument root and the viewer (AR camera) used for distances.</summary>
+        public void Attach(Transform root, Transform viewer)
         {
-            Set?.Dispose();
-            Set = set;
             _root = root;
             _viewer = viewer;
             _nextCheck = 0f;
-            Set.LoadAlwaysLoaded();
+        }
+
+        /// <summary>Drives another set without disposing the current one (the era switcher owns both).</summary>
+        public void SetActiveSet(ChunkSet set)
+        {
+            Set = set;
+            _nextCheck = 0f;
         }
 
         void Update()
@@ -36,7 +41,6 @@ namespace DharohAR.AR
 
         void OnDestroy()
         {
-            Set?.Dispose();
             Set = null;
         }
     }

@@ -35,6 +35,7 @@ namespace DharohAR.EditorTools
             XrSetup.EnsureFolder(ConfigFolder);
             EnsureConfig();
             EnsureTmpEssentials();
+            EnsureUnlitMaterial(ConfigFolder + "/HotspotMaterial.mat", Color.white);
 
             BuildHome();
             BuildAr();
@@ -52,6 +53,14 @@ namespace DharohAR.EditorTools
             var path = ConfigFolder + "/" + AppConfig.ResourcePath + ".asset";
             if (AssetDatabase.LoadAssetAtPath<AppConfig>(path) != null) return;
             AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<AppConfig>(), path);
+        }
+
+        static void EnsureUnlitMaterial(string path, Color color)
+        {
+            if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) return;
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            mat.SetColor("_BaseColor", color);
+            AssetDatabase.CreateAsset(mat, path);
         }
 
         static void EnsureTmpEssentials()

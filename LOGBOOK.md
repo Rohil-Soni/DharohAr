@@ -59,3 +59,52 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `Tools/unity.sh test` → 22/22 passed.
+
+### [Phase 2 / Step 1] IContentProvider + LocalContentProvider - done
+- What changed: `Content/IContentProvider` (catalog, manifest, asset URI), `Content/LocalContentProvider` (bundled sites through `UnityWebRequest`, manifests cached in memory), `Content/ContentService.Provider` (the one place that picks the provider). `Editor/SiteIndexTool` writes `StreamingAssets/Sites/index.json` before every build, from setup and from **DharohAR → Update Site Index**. Setup also refreshes manifest hashes. `ArTourBootstrap` now goes through the provider.
+- Decisions locked in: the bundled catalog is `Sites/index.json` (`{"Sites": [ids]}`), because folders inside an APK can't be listed. A site folder name must equal its manifest `id`.
+- Deviations from the plan: the catalog comes from a generated index instead of a `Sites/*/manifest.json` glob (same reason).
+- Open questions / follow-ups: none.
+- Verified by: batchmode setup + compile, zero `error CS`.
+
+### [Phase 2 / Step 2] ScreenRouter and screens - done
+- What changed: `UI/ScreenRouter` (one canvas per scene, screen stack, Android Back = Escape, rebuilds every screen on a language change), `UI/ScreenBase`, `UI/UiKitScreens` (page layout), `UI/L` (UI strings in English and Hindi). Home: `CatalogScreen`, `SiteDetailScreen`, `SettingsScreen` (language). AR: `OnboardingScreen` ("Scan the floor" with a moving-phone hint, then "Tap to place" once a plane exists) and `TourOverlayScreen` (back, reset, language toggle; bottom area for the tour card). `Core/Preferences` saves language and level in PlayerPrefs and applies them before the first scene loads. `ArTourBootstrap` switches onboarding ↔ tour overlay on place/reset and keeps an `ArTourContext` for the screens.
+- Decisions locked in: UI text lives in `L` (key → en/hi); site content always comes from the manifest. Screens rebuild themselves from scratch on a language change instead of patching labels. Later phases extend screens through `SiteDetailScreen.ExtraActions` and `SettingsScreen.ExtraSettings` instead of editing them. Back from the AR root returns to Home; Back from the Home root quits.
+- Deviations from the plan: the language setting is stored by `Preferences` in this step (Step 5 adds the font).
+- Open questions / follow-ups: none.
+- Verified by: batchmode setup + compile, zero `error CS`.
+
+### [Phase 2 / Step 3] TourController and hotspots - done
+- What changed: `Tour/TourSequence` (ordered POI ids, next/previous/go-to), `Tour/Hotspot` (sphere marker at the POI's `modelPosition` under the monument root, pulses and turns accent-coloured when selected; collider used only for tap raycasts), `Tour/TourController` (creates hotspots, owns the sequence, sets `AppState` POI, raises `PoiChanged` and `HotspotOpened`). Placement's `TapInterceptor` sends taps that hit a hotspot to the tour; drags, twists and pinches that start on a hotspot still move the model. `TourOverlayScreen` now has the tour card: step "N of M", title, scrollable text, previous/next. Setup creates `Config/Resources/HotspotMaterial.mat` (URP Unlit) so the shader ships in builds.
+- Decisions locked in: tour order is the manifest's `pois` order. Hotspots are generated in code (no prefab), consistent with the code-built UI. `HotspotOpened` is the "remote hotspot opened" signal Phase 4 uses for trail progress.
+- Deviations from the plan: hotspot "prefab" is a code-built object (see Phase 1 Step 3 decision).
+- Open questions / follow-ups: none.
+- Verified by: batchmode setup + compile, zero `error CS`.
+
+### [Phase 2 / Step 4] NarrationPlayer - done
+- What changed: `Core/NarrationPlayer` (one per scene, created on first use): `Play(NarrationItem)` always stops what was playing first; loads MP3 through `UnityWebRequestMultimedia`; play/pause/resume/seek/stop; position, duration and a 0..1 progress; `Started`/`Finished`/`StateChanged`; `OutputLevel()` for the talking animation later. With no audio (or if the audio fails to load) it runs a caption-only timer (2.6 words/s, at least 3 s) so progress, pause and seek still work. `UI/CaptionBar` shows the caption of items that ask for it (both scenes). Tour card: Listen / Pause / Resume button and a seekable progress slider; changing POI stops the narration. `UiKit.Slider` helper.
+- Decisions locked in: POI audio is played only if it exists **in the current language** (no English audio under Hindi captions); otherwise captions only. Remote tour narration starts when the visitor taps Listen (no auto-play in the remote tour). Guide answers (Phase 5) go through the same player.
+- Deviations from the plan: none.
+- Open questions / follow-ups: the sample site has no audio files yet, so on the phone narration is captions-only.
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 2 / Step 5] Language setting and Devanagari font - done
+- What changed: Noto Sans Devanagari Regular (`Assets/_Project/Art/Fonts/`, SIL Open Font License 1.1, licence text next to it) and a dynamic TMP SDF font asset generated by `Editor/FontSetup`, registered as a **global TMP fallback** so every label renders Hindi without changing its font. `UI/DevanagariPreprocessor` moves the short-i matra (ि) before its consonant cluster, set on every `UiKit` text. The language setting itself (PlayerPrefs, Settings screen, AR toggle) came with Step 2 (`Core/Preferences`).
+- Decisions locked in: Latin text uses the TMP default font; Devanagari glyphs come from the fallback. Language codes are `en` and `hi`.
+- Deviations from the plan: the font came from the local Noto install instead of a download (same font, same OFL licence).
+- Open questions / follow-ups: **TextMeshPro has no Indic shaping.** With the matra fix Hindi is readable, but conjuncts show a visible halant and some marks may sit imperfectly. If that isn't good enough on the phone, the fix is UI Toolkit's advanced text generator (which shapes Devanagari) for the long Hindi texts, or pre-shaped text. Device check needed.
+- Verified by: batchmode setup + compile, zero `error CS`.
+
+### [Phase 2 / Step 6] EraSwitcher (time travel) - done
+- What changed: `AR/EraSwitch` (pure logic: the next era's set loads in the background and replaces the current one only when its always-loaded chunks are ready; the old set is disposed; a newer request disposes a pending one), `AR/EraSwitcher` (one container per era under the monument root, so hotspots on the root never move; on switch it shows the new container, hides/disposes the old one and blends the colour over 0.4 s). `ChunkSet` gained `Tint` (applied to every chunk, also ones loaded later) and `Disposed`; `IChunkHandle.SetTint` (glTFast `baseColorFactor` through a property block). `ChunkStreamer` now just follows the active set (`Attach` + `SetActiveSet`). Tour card: "Time travel: Restored · c. 1500 CE" label, era slider and the era's source line.
+- Decisions locked in: only one era's chunks stay loaded once a switch finishes. The "cross-fade" is a colour blend plus an instant geometry swap when the new era is ready (no empty frame); a true alpha cross-fade would need transparent material variants of every chunk, which isn't worth it for v1. Era order on the slider = manifest order.
+- Deviations from the plan: cross-fade is a colour blend (above).
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 22/22 (tests moved the fake loader into `FakeChunkLoader.cs`).
+
+### [Phase 2 / Step 7] Tests: language fallback, era switching - done
+- What changed: `LanguageTests` (missing/empty `hi` → `en`, any-language fallback, quiz options fallback, UI strings follow the app language, every bundled POI has Hindi, i-matra reordering cases, the Devanagari font asset covers Hindi glyphs and is a TMP fallback). `EraSwitchTests` (old era stays until the new one is ready, then only the new set is loaded; rapid switches dispose pending sets; going back to the current era cancels a pending switch; tint applies to chunks loaded later). `TourSequenceTests`, `LocalContentProviderTests` (catalog and manifest through UnityWebRequest, asset URI mapping).
+- Decisions locked in: none new.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 45/45 passed.

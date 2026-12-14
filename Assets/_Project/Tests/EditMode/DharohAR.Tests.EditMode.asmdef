@@ -5,7 +5,8 @@
         "DharohAR",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "glTFast"
+        "glTFast",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

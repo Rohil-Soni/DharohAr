@@ -1,0 +1,56 @@
+using System.Collections.Generic;
+using DharohAR.Content;
+using DharohAR.Core;
+
+namespace DharohAR.UI
+{
+    /// <summary>App UI strings in English and Hindi. Site content comes from the manifest instead.</summary>
+    public static class L
+    {
+        static readonly Dictionary<string, LocalizedText> Strings = new Dictionary<string, LocalizedText>
+        {
+            ["app.title"] = T("DharohAR", "धरोहरAR"),
+            ["app.tagline"] = T("Explore India's heritage in AR", "AR में भारत की धरोहर देखें"),
+            ["common.back"] = T("Back", "वापस"),
+            ["common.retry"] = T("Try again", "फिर से कोशिश करें"),
+            ["common.loading"] = T("Loading…", "लोड हो रहा है…"),
+            ["common.settings"] = T("Settings", "सेटिंग्स"),
+            ["common.close"] = T("Close", "बंद करें"),
+            ["catalog.title"] = T("Heritage sites", "धरोहर स्थल"),
+            ["catalog.empty"] = T("No sites are available.", "कोई स्थल उपलब्ध नहीं है।"),
+            ["catalog.error"] = T("Sites could not be loaded.", "स्थल लोड नहीं हो सके।"),
+            ["site.remoteTour"] = T("Start AR tour", "AR टूर शुरू करें"),
+            ["site.remoteTourHint"] = T("Place a model of the site on a table or the floor.", "स्थल का मॉडल मेज़ या फ़र्श पर रखें।"),
+            ["site.pois"] = T("{0} places to explore", "देखने के लिए {0} जगहें"),
+            ["site.eras"] = T("{0} time periods", "{0} समय काल"),
+            ["settings.title"] = T("Settings", "सेटिंग्स"),
+            ["settings.language"] = T("Language", "भाषा"),
+            ["settings.lang.en"] = T("English", "English"),
+            ["settings.lang.hi"] = T("हिन्दी", "हिन्दी"),
+            ["ar.scan"] = T("Scan the floor", "फ़र्श को स्कैन करें"),
+            ["ar.scanHint"] = T("Slowly move your phone over a floor or table.", "फ़ोन को धीरे-धीरे फ़र्श या मेज़ पर घुमाएँ।"),
+            ["ar.tapToPlace"] = T("Tap to place the model", "मॉडल रखने के लिए टैप करें"),
+            ["ar.gestures"] = T("Drag to move · twist to rotate · pinch to scale", "खींचकर हिलाएँ · घुमाकर मोड़ें · पिंच से छोटा-बड़ा करें"),
+            ["ar.reset"] = T("Reset", "रीसेट"),
+            ["ar.error"] = T("This site could not be opened.", "यह स्थल खोला नहीं जा सका।"),
+            ["tour.next"] = T("Next", "आगे"),
+            ["tour.prev"] = T("Previous", "पीछे"),
+            ["tour.play"] = T("Listen", "सुनें"),
+            ["tour.pause"] = T("Pause", "रोकें"),
+            ["tour.resume"] = T("Resume", "जारी रखें"),
+            ["tour.step"] = T("{0} of {1}", "{1} में से {0}"),
+            ["tour.era"] = T("Time travel", "समय यात्रा"),
+            ["tour.source"] = T("Source: {0}", "स्रोत: {0}"),
+        };
+
+        static LocalizedText T(string en, string hi) => new LocalizedText { ["en"] = en, ["hi"] = hi };
+
+        public static string Get(string key) =>
+            Strings.TryGetValue(key, out var text) ? text.Get(AppState.Language) : key;
+
+        public static string Format(string key, params object[] args) => string.Format(Get(key), args);
+
+        /// <summary>Site content in the current language (English fallback).</summary>
+        public static string Of(LocalizedText text) => text == null ? string.Empty : text.Get(AppState.Language);
+    }
+}

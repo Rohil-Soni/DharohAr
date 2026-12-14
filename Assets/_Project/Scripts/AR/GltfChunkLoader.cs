@@ -78,6 +78,30 @@ namespace DharohAR.AR
             if (_go != null) _go.SetActive(visible);
         }
 
+        static readonly int GltfBaseColor = Shader.PropertyToID("baseColorFactor");
+        static readonly int UrpBaseColor = Shader.PropertyToID("_BaseColor");
+        MaterialPropertyBlock _block;
+
+        public void SetTint(Color tint)
+        {
+            if (_go == null) return;
+            _block ??= new MaterialPropertyBlock();
+            foreach (var r in _go.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (var i = 0; i < mats.Length; i++)
+                {
+                    var mat = mats[i];
+                    if (mat == null) continue;
+                    var id = mat.HasProperty(GltfBaseColor) ? GltfBaseColor : mat.HasProperty(UrpBaseColor) ? UrpBaseColor : -1;
+                    if (id < 0) continue;
+                    r.GetPropertyBlock(_block, i);
+                    _block.SetColor(id, mat.GetColor(id) * tint);
+                    r.SetPropertyBlock(_block, i);
+                }
+            }
+        }
+
         public void Dispose()
         {
             if (_go != null) UnityObjects.Destroy(_go);
