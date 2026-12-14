@@ -66,6 +66,7 @@ namespace DharohAR.UI
             tmp.color = color ?? TextPrimary;
             tmp.textWrappingMode = TextWrappingModes.Normal;
             tmp.raycastTarget = false;
+            tmp.textPreprocessor = DevanagariPreprocessor.Instance;
             return tmp;
         }
 

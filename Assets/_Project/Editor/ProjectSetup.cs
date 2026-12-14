@@ -14,6 +14,7 @@ namespace DharohAR.EditorTools
         {
             XrSetup.Run();
             PlayerSetup.Run();
+            FontSetup.Run();
             SceneSetup.Run();
             ManifestHashTool.UpdateAll();
             SiteIndexTool.Write();
