@@ -72,3 +72,9 @@ Thumbs.db
 
 # Backend secrets
 backend/.env
+
+# Source model archives (converted into StreamingAssets chunks by Tools/convert_obj_chunks.py)
+/Assets/Models/*.zip
+/Assets/Models/*.zip.meta
+/Assets/Models.meta
+__pycache__/

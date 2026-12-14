@@ -8,7 +8,7 @@ namespace DharohAR.Tour
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         static readonly Color Idle = new Color(1f, 1f, 1f, 1f);
         static readonly Color Selected = new Color(0.95f, 0.55f, 0.12f, 1f);
-        const float Size = 0.6f;
+        const float Size = 0.35f;
 
         public string PoiId { get; private set; }
         Renderer _renderer;

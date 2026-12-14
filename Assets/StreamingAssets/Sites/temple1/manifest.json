@@ -35,59 +35,59 @@
         "chunks": [
           {
             "id": "base",
-            "path": "chunks/Structure_Base.glb",
-            "sha256": "9f41bc3a0adcfbdcf67953c425237d1ca29966686fd30b0f1f8a43b9ea35a5f5",
-            "bytes": 1672,
+            "path": "chunks/RamMandir_base.glb",
+            "sha256": "62c98779e3ae1071b1c00c3fc1dd93fda5edc5d18cb82c42f2321ced9c61464b",
+            "bytes": 97904,
             "priority": 0,
             "loadDistance": -1
           },
           {
             "id": "main",
-            "path": "chunks/Structure_main.glb",
-            "sha256": "69add9534832fe982d574739dae7dab64b70a5ed9a90df4b185e672634089407",
-            "bytes": 1676,
+            "path": "chunks/RamMandir_main.glb",
+            "sha256": "a76623618d6d4b57e579f4b894292bbb0c901e3a0da1dac5d3876631764c5017",
+            "bytes": 1148188,
             "priority": 1,
             "loadDistance": -1
           },
           {
-            "id": "pillar1",
-            "path": "chunks/Structure_Pillar1.glb",
-            "sha256": "57d0948cdedb57b1194fdead35ca7b7ac676fe69d9e4c18cccd0f3e1991fb966",
-            "bytes": 5580,
+            "id": "spire",
+            "path": "chunks/RamMandir_spire.glb",
+            "sha256": "dbe5f9931c9c497eba24427395a3a582107b69c81149dd499ff5e87b78cab267",
+            "bytes": 65480,
             "priority": 2,
-            "loadDistance": 3
+            "loadDistance": -1
           },
           {
-            "id": "pillar2",
-            "path": "chunks/Structure_Pillar2.glb",
-            "sha256": "dc7ca6d44061653c429fd66be33fb4e9c13eaf9590bede7173b2b904961cc97c",
-            "bytes": 5580,
-            "priority": 2,
-            "loadDistance": 3
-          },
-          {
-            "id": "pillar3",
-            "path": "chunks/Structure_Pillar3.glb",
-            "sha256": "07707e17cc596cf50e251fe01804ddefa94686998bcad06729d596fef608ca44",
-            "bytes": 5580,
-            "priority": 2,
-            "loadDistance": 3
-          },
-          {
-            "id": "pillar4",
-            "path": "chunks/Structure_Pillar4.glb",
-            "sha256": "ea4443e180b4164d2d11b6ac4d53a7c03c34d7344ed9e56c7a2184733d4268d5",
-            "bytes": 5580,
-            "priority": 2,
-            "loadDistance": 3
-          },
-          {
-            "id": "roof",
-            "path": "chunks/Structure_Roof.glb",
-            "sha256": "93902c0d915f043fd26704c1af2a27c0183e7f7d364441ddf11dfc884a1769b6",
-            "bytes": 2008,
+            "id": "detail_fl",
+            "path": "chunks/RamMandir_detail_fl.glb",
+            "sha256": "1c1943d84a8532fae901b6a0fd3c132cee5df68b93dbb5fae6e7835ac87288a5",
+            "bytes": 983404,
             "priority": 3,
-            "loadDistance": 6
+            "loadDistance": 12
+          },
+          {
+            "id": "detail_fr",
+            "path": "chunks/RamMandir_detail_fr.glb",
+            "sha256": "adcb81ac39e9d5cecc67ea92acc964da10086a19141e6814f643325aa673ba19",
+            "bytes": 1066700,
+            "priority": 3,
+            "loadDistance": 12
+          },
+          {
+            "id": "detail_bl",
+            "path": "chunks/RamMandir_detail_bl.glb",
+            "sha256": "631b57c95713ce2c85fa1b235e0ba10144d8ffd0bcf93d4061a99917fcdcb51f",
+            "bytes": 2682108,
+            "priority": 3,
+            "loadDistance": 12
+          },
+          {
+            "id": "detail_br",
+            "path": "chunks/RamMandir_detail_br.glb",
+            "sha256": "3c061ea50c6f40f3fd90b6b9794c22bb8cd6e89321b04301d776419a52e257f4",
+            "bytes": 2836208,
+            "priority": 3,
+            "loadDistance": 12
           }
         ]
       },
@@ -113,59 +113,59 @@
         "chunks": [
           {
             "id": "base",
-            "path": "chunks/Structure_Base.glb",
-            "sha256": "9f41bc3a0adcfbdcf67953c425237d1ca29966686fd30b0f1f8a43b9ea35a5f5",
-            "bytes": 1672,
+            "path": "chunks/RamMandir_base.glb",
+            "sha256": "62c98779e3ae1071b1c00c3fc1dd93fda5edc5d18cb82c42f2321ced9c61464b",
+            "bytes": 97904,
             "priority": 0,
             "loadDistance": -1
           },
           {
             "id": "main",
-            "path": "chunks/Structure_main.glb",
-            "sha256": "69add9534832fe982d574739dae7dab64b70a5ed9a90df4b185e672634089407",
-            "bytes": 1676,
+            "path": "chunks/RamMandir_main.glb",
+            "sha256": "a76623618d6d4b57e579f4b894292bbb0c901e3a0da1dac5d3876631764c5017",
+            "bytes": 1148188,
             "priority": 1,
             "loadDistance": -1
           },
           {
-            "id": "pillar1",
-            "path": "chunks/Structure_Pillar1.glb",
-            "sha256": "57d0948cdedb57b1194fdead35ca7b7ac676fe69d9e4c18cccd0f3e1991fb966",
-            "bytes": 5580,
+            "id": "spire",
+            "path": "chunks/RamMandir_spire.glb",
+            "sha256": "dbe5f9931c9c497eba24427395a3a582107b69c81149dd499ff5e87b78cab267",
+            "bytes": 65480,
             "priority": 2,
-            "loadDistance": 3
+            "loadDistance": -1
           },
           {
-            "id": "pillar2",
-            "path": "chunks/Structure_Pillar2.glb",
-            "sha256": "dc7ca6d44061653c429fd66be33fb4e9c13eaf9590bede7173b2b904961cc97c",
-            "bytes": 5580,
-            "priority": 2,
-            "loadDistance": 3
-          },
-          {
-            "id": "pillar3",
-            "path": "chunks/Structure_Pillar3.glb",
-            "sha256": "07707e17cc596cf50e251fe01804ddefa94686998bcad06729d596fef608ca44",
-            "bytes": 5580,
-            "priority": 2,
-            "loadDistance": 3
-          },
-          {
-            "id": "pillar4",
-            "path": "chunks/Structure_Pillar4.glb",
-            "sha256": "ea4443e180b4164d2d11b6ac4d53a7c03c34d7344ed9e56c7a2184733d4268d5",
-            "bytes": 5580,
-            "priority": 2,
-            "loadDistance": 3
-          },
-          {
-            "id": "roof",
-            "path": "chunks/Structure_Roof.glb",
-            "sha256": "93902c0d915f043fd26704c1af2a27c0183e7f7d364441ddf11dfc884a1769b6",
-            "bytes": 2008,
+            "id": "detail_fl",
+            "path": "chunks/RamMandir_detail_fl.glb",
+            "sha256": "1c1943d84a8532fae901b6a0fd3c132cee5df68b93dbb5fae6e7835ac87288a5",
+            "bytes": 983404,
             "priority": 3,
-            "loadDistance": 6
+            "loadDistance": 12
+          },
+          {
+            "id": "detail_fr",
+            "path": "chunks/RamMandir_detail_fr.glb",
+            "sha256": "adcb81ac39e9d5cecc67ea92acc964da10086a19141e6814f643325aa673ba19",
+            "bytes": 1066700,
+            "priority": 3,
+            "loadDistance": 12
+          },
+          {
+            "id": "detail_bl",
+            "path": "chunks/RamMandir_detail_bl.glb",
+            "sha256": "631b57c95713ce2c85fa1b235e0ba10144d8ffd0bcf93d4061a99917fcdcb51f",
+            "bytes": 2682108,
+            "priority": 3,
+            "loadDistance": 12
+          },
+          {
+            "id": "detail_br",
+            "path": "chunks/RamMandir_detail_br.glb",
+            "sha256": "3c061ea50c6f40f3fd90b6b9794c22bb8cd6e89321b04301d776419a52e257f4",
+            "bytes": 2836208,
+            "priority": 3,
+            "loadDistance": 12
           }
         ]
       },
@@ -191,59 +191,59 @@
         "chunks": [
           {
             "id": "base",
-            "path": "chunks/Structure_Base.glb",
-            "sha256": "9f41bc3a0adcfbdcf67953c425237d1ca29966686fd30b0f1f8a43b9ea35a5f5",
-            "bytes": 1672,
+            "path": "chunks/RamMandir_base.glb",
+            "sha256": "62c98779e3ae1071b1c00c3fc1dd93fda5edc5d18cb82c42f2321ced9c61464b",
+            "bytes": 97904,
             "priority": 0,
             "loadDistance": -1
           },
           {
             "id": "main",
-            "path": "chunks/Structure_main.glb",
-            "sha256": "69add9534832fe982d574739dae7dab64b70a5ed9a90df4b185e672634089407",
-            "bytes": 1676,
+            "path": "chunks/RamMandir_main.glb",
+            "sha256": "a76623618d6d4b57e579f4b894292bbb0c901e3a0da1dac5d3876631764c5017",
+            "bytes": 1148188,
             "priority": 1,
             "loadDistance": -1
           },
           {
-            "id": "pillar1",
-            "path": "chunks/Structure_Pillar1.glb",
-            "sha256": "57d0948cdedb57b1194fdead35ca7b7ac676fe69d9e4c18cccd0f3e1991fb966",
-            "bytes": 5580,
+            "id": "spire",
+            "path": "chunks/RamMandir_spire.glb",
+            "sha256": "dbe5f9931c9c497eba24427395a3a582107b69c81149dd499ff5e87b78cab267",
+            "bytes": 65480,
             "priority": 2,
-            "loadDistance": 3
+            "loadDistance": -1
           },
           {
-            "id": "pillar2",
-            "path": "chunks/Structure_Pillar2.glb",
-            "sha256": "dc7ca6d44061653c429fd66be33fb4e9c13eaf9590bede7173b2b904961cc97c",
-            "bytes": 5580,
-            "priority": 2,
-            "loadDistance": 3
-          },
-          {
-            "id": "pillar3",
-            "path": "chunks/Structure_Pillar3.glb",
-            "sha256": "07707e17cc596cf50e251fe01804ddefa94686998bcad06729d596fef608ca44",
-            "bytes": 5580,
-            "priority": 2,
-            "loadDistance": 3
-          },
-          {
-            "id": "pillar4",
-            "path": "chunks/Structure_Pillar4.glb",
-            "sha256": "ea4443e180b4164d2d11b6ac4d53a7c03c34d7344ed9e56c7a2184733d4268d5",
-            "bytes": 5580,
-            "priority": 2,
-            "loadDistance": 3
-          },
-          {
-            "id": "roof",
-            "path": "chunks/Structure_Roof.glb",
-            "sha256": "93902c0d915f043fd26704c1af2a27c0183e7f7d364441ddf11dfc884a1769b6",
-            "bytes": 2008,
+            "id": "detail_fl",
+            "path": "chunks/RamMandir_detail_fl.glb",
+            "sha256": "1c1943d84a8532fae901b6a0fd3c132cee5df68b93dbb5fae6e7835ac87288a5",
+            "bytes": 983404,
             "priority": 3,
-            "loadDistance": 6
+            "loadDistance": 12
+          },
+          {
+            "id": "detail_fr",
+            "path": "chunks/RamMandir_detail_fr.glb",
+            "sha256": "adcb81ac39e9d5cecc67ea92acc964da10086a19141e6814f643325aa673ba19",
+            "bytes": 1066700,
+            "priority": 3,
+            "loadDistance": 12
+          },
+          {
+            "id": "detail_bl",
+            "path": "chunks/RamMandir_detail_bl.glb",
+            "sha256": "631b57c95713ce2c85fa1b235e0ba10144d8ffd0bcf93d4061a99917fcdcb51f",
+            "bytes": 2682108,
+            "priority": 3,
+            "loadDistance": 12
+          },
+          {
+            "id": "detail_br",
+            "path": "chunks/RamMandir_detail_br.glb",
+            "sha256": "3c061ea50c6f40f3fd90b6b9794c22bb8cd6e89321b04301d776419a52e257f4",
+            "bytes": 2836208,
+            "priority": 3,
+            "loadDistance": 12
           }
         ]
       }
@@ -262,8 +262,8 @@
       },
       "modelPosition": [
         0.0,
-        0.8,
-        3.6
+        0.75,
+        2.7
       ],
       "geo": {
         "lat": -0.0004047,
@@ -310,8 +310,8 @@
       },
       "modelPosition": [
         0.0,
-        2.2,
-        1.8
+        1.6,
+        -1.9
       ],
       "geo": {
         "lat": 0.0,
@@ -357,9 +357,9 @@
         "hi": "[placeholder] चार नक्काशीदार स्तंभ गर्भगृह के चारों ओर के मंडप को थामे हुए हैं।"
       },
       "modelPosition": [
-        2.5,
-        1.6,
-        2.5
+        1.3,
+        1.0,
+        0.5
       ],
       "geo": {
         "lat": 0.0001799,
@@ -406,8 +406,8 @@
       },
       "modelPosition": [
         0.0,
-        5.6,
-        0.0
+        3.4,
+        -2.56
       ],
       "geo": {
         "lat": 0.0003597,
