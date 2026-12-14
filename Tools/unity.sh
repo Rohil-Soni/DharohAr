@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Batchmode helpers. Usage: Tools/unity.sh compile | setup | player | test
+# Batchmode helpers. Usage: Tools/unity.sh compile | setup | player | build | test
 set -u
 UNITY="${UNITY:-$HOME/Unity/Hub/Editor/6000.3.23f1/Editor/Unity}"
 cd "$(dirname "$0")/.."
@@ -8,6 +8,7 @@ case "${1:-compile}" in
   compile) "$UNITY" -batchmode -nographics -quit -projectPath . -logFile Logs/compile.log; LOG=Logs/compile.log ;;
   setup)   "$UNITY" -batchmode -nographics -quit -projectPath . -executeMethod DharohAR.EditorTools.ProjectSetup.RunAll -logFile Logs/setup.log; LOG=Logs/setup.log ;;
   player)  "$UNITY" -batchmode -nographics -quit -projectPath . -executeMethod DharohAR.EditorTools.PlayerCompileCheck.Run -logFile Logs/player.log; LOG=Logs/player.log ;;
+  build)   "$UNITY" -batchmode -nographics -quit -projectPath . -executeMethod DharohAR.EditorTools.BuildCheck.Run -logFile Logs/build.log; LOG=Logs/build.log ;;
   test)    rm -f TestResults/editmode.xml; "$UNITY" -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults TestResults/editmode.xml -logFile Logs/tests.log; LOG=Logs/tests.log ;;
 esac
 CODE=$?
