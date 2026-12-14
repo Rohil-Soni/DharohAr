@@ -33,6 +33,7 @@ namespace DharohAR.AR
             _router = ScreenRouter.Create("ArCanvas");
             _router.RootBack += SceneNames.LoadHome;
             CaptionBar.Create(_router.Overlay, UiKit.Padding + 940f);
+            DharohAR.Passport.StampCelebration.Attach(_router);
             _router.SetRoot<OnboardingScreen>();
             _context.Placement.Placed += _ => _router.SetRoot<TourOverlayScreen>(_context);
             _context.Placement.Cleared += () => _router.SetRoot<OnboardingScreen>().SetPlaneFound(_planeFound);
@@ -53,6 +54,8 @@ namespace DharohAR.AR
                 _context.Eras.Init(manifest, _context.Placement.Root, _context.Streamer,
                     c => content.ResolveAsset(siteId, string.IsNullOrEmpty(c.Url) ? c.Path : c.Url));
                 _context.Tour.Init(manifest, _context.Placement, Camera.main);
+                // Remote hotspots count toward trails, never toward stamps.
+                _context.Tour.HotspotOpened += poi => _ = DharohAR.Passport.PassportService.SeePoi(siteId, poi.Id);
             }
             catch (OperationCanceledException)
             {

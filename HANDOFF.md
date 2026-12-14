@@ -1,10 +1,10 @@
-# Handoff — 2026-12-14 (end of Phase 3)
+# Handoff — 2026-12-14 (end of Phase 4)
 ## Where things stand
-- Last completed: Phase 3 / Step 6. Branch: `phase-3-onsite-guide`, pushed: yes. Open PRs: #3 (Phase 1), #5 (Phase 2), Phase 3 PR (based on Phase 2).
-- Unity compiles: yes (editor + Android player scripts). EditMode tests: 70/70 passed.
+- Last completed: Phase 4 / Step 5. Branch: `phase-4-passport`, pushed: yes. Open PRs: #3, #5, #7, and the Phase 4 PR (each based on the previous phase).
+- Unity compiles: yes (editor + Android player scripts). EditMode tests: 78/78 passed.
 - A local **development APK builds** (`Tools/unity.sh build` → `Builds/DharohAR-dev.apk`, ~48 MB, IL2CPP ARM64), so the manifest, plugins and IL2CPP all go through. Not tried on a device yet.
 ## Do these first
-1. Merge #3, #5, then the Phase 3 PR (merge commits, in order).
+1. Merge #3, #5, #7, then the Phase 4 PR (merge commits, in order).
 2. Set the test location: `CENTER` in `Tools/write_temple1_manifest.py`, then `python3 Tools/write_temple1_manifest.py`.
 3. Install the APK (`adb install -r Builds/DharohAR-dev.apk`) or Build And Run, then do the device checks in each PR.
 ## Decisions and deviations
@@ -15,6 +15,7 @@
 - Era "cross-fade" is a colour blend with an instant geometry swap once the new era is ready.
 - Noto Sans Devanagari (SIL OFL 1.1) is a global TMP fallback.
 - Android manifest generated from `AppConfig` (`AndroidManifestSetup`); entry point is the classic `UnityPlayerActivity`.
+- Passport: one stamp per site (geo or gate QR, `verified: false`); remote hotspots count toward trails, never stamps; pending changes wait for Track B sync.
 - Location is used only while the guide is open (and for the Home banner if permission was already given); never in the background.
 ## Blocked / open questions
 - Hindi rendering: TMP has no Indic shaping; check on the phone.

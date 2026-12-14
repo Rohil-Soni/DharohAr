@@ -150,3 +150,38 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `Tools/unity.sh test` → 70/70 passed.
+
+### [Phase 4 / Step 1] PassportStore - done
+- What changed: `Passport/PassportData` (stamps, badges, trail progress, best quiz results, pending changes; no names, accounts or coordinates), `Passport/PassportStore` (JSON at `persistentDataPath/passport.json`, written through on every change via temp file + atomic replace, enums stored as names, UTC dates; an unreadable file is kept as `.corrupt` and the passport starts empty). Each stamp records `Method` (Geo/Qr) and `Verified = false`; one stamp per site — a later gate QR visit to a geo-stamped site only attaches the token. Every stamp/badge/quiz change is added once to the `Pending` queue for Track B sync. `Passport/BadgeRules` is here too because the store applies it on every write.
+- Decisions locked in: quiz results are keyed `siteId/poiId` (`siteId/site` for a whole-site quiz); a site's "best quiz score" is the best of those. Pass mark is 60 %.
+- Deviations from the plan: badge rules landed with the store (used by it).
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 4 / Step 2] IPassportSync + NoopPassportSync - done
+- What changed: `Passport/IPassportSync` (`SyncAsync(data)` → true when the server accepted the pending changes) and `NoopPassportSync` (Track A: always false, so changes stay pending). `PassportStore.ClearPending()` for after a successful sync.
+- Decisions locked in: the app never drops pending changes on its own; only a successful sync clears them.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 4 / Step 3] Trail progress and badges - done
+- What changed: `PassportStore.RecordPoiSeen` adds a POI to every trail that contains it and awards the trail's badge when all its POIs are seen; global badges `first_site` (1 stamp), `three_sites` (3), `five_quizzes` (5 quizzes passed). `Passport/PassportService` wires it up: `GuideEvents.SiteVisited` → stamp (geo, or QR with its token), `GuideEvents.PoiArrived` → trail progress, and `SeePoi` for remote hotspots; stamps and badges are queued as celebrations for whichever scene is open. `Passport/BadgeNames` + passport/badge strings in `L`.
+- Decisions locked in: **remote progress counts toward trails, never toward stamps** — only `SiteVisited` (on-site geofence or gate QR) stamps. Badges are awarded once (per site for trail badges).
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: batchmode compile, zero `error CS`.
+
+### [Phase 4 / Step 4] Passport screen and stamp animation - done
+- What changed: `Passport/PassportScreen` (stamps with date and how they were earned, trail progress "N of M places", badges, best quiz score per site, and a privacy note), opened from a **Passport** button in the catalog header. `Passport/StampCelebration` on both scenes' overlay: the stamp drops in with a tilt and overshoot, then fades (badges in gold); queued celebrations play one after another. `ArTourBootstrap` sends opened hotspots to the passport as remote trail progress.
+- Decisions locked in: celebrations never block input (no raycasts).
+- Deviations from the plan: none.
+- Open questions / follow-ups: device check of the animation.
+- Verified by: batchmode compile + Android player script compile, zero `error CS`.
+
+### [Phase 4 / Step 5] Tests: trails, badges, store round-trip, duplicates - done
+- What changed: `PassportTests` (unverified geo stamp without token, no duplicate stamps and QR token attached later, round trip through disk incl. trail/quiz/badge/pending, corrupt file backup, trail completion awards its badge once, remote progress never stamps, first/three-site badges, five passed quizzes with failed ones not counting).
+- Decisions locked in: none new.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `Tools/unity.sh test` → 78/78 passed.
