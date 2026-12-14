@@ -13,6 +13,8 @@ namespace DharohAR.EditorTools
         public static void RunAll()
         {
             XrSetup.Run();
+            PlayerSetup.Run();
+            SceneSetup.Run();
             AssetDatabase.SaveAssets();
             Debug.Log("[Setup] Done.");
         }
