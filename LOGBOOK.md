@@ -248,3 +248,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `uv run pytest` (bundled temple1 validates; 9 invalid cases rejected).
+
+### [Phase 6 / Step 3] Redis and S3 layers - done
+- What changed: `app/store.py` (keys from the plan's table: `sites:index`, `site:<id>`, `site:<id>:manifest:<version>`, `sites:geo`, `ratelimit:<ip>:<minute>`; plus `site:<id>:draft` and `site:<id>:narration`). Publishing writes the manifest version, catalog hash, index and GEO entry in one transaction. `app/storage.py` (private bucket; put, size check, 15-minute presigned GET URLs; a separate presign endpoint so a phone can reach local MinIO). `app/tts.py` (Polly neural `Kajal` with `en-IN`/`hi-IN`, `[placeholder]` markers stripped before speaking; or no TTS → captions only).
+- Decisions locked in: two keys beyond the plan's table — `site:<id>:draft` (the unpublished manifest) and `site:<id>:narration` (POI/language → text hash + MP3 key, so unchanged text is never re-synthesized). The bucket is never public; clients only get presigned URLs.
+- Deviations from the plan: the two extra Redis keys above.
+- Open questions / follow-ups: check which regions offer Polly neural Kajal before choosing `POLLY_REGION`.
+- Verified by: `uv run pytest`.
