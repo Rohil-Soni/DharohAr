@@ -241,3 +241,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: Docker isn't installed on this machine yet, so `docker compose up` hasn't been run.
 - Verified by: `uv run pytest` (health tests).
+
+### [Phase 6 / Step 2] Pydantic manifest models - done
+- What changed: `app/models.py`: the site manifest schema (site, location, model/eras/chunks, POIs with optional audio and quiz, trails) mirroring the app's `SiteManifest`, plus `SiteSummary` for the catalog. Validation: lower-case site ids, unique era/chunk/POI ids, default era exists, quiz answer in range, trails only reference real POIs, chunk paths relative with no `..`.
+- Decisions locked in: storage holds the manifest with paths relative to `sites/<siteId>/` (exactly the bundled layout); the API swaps them for presigned URLs. Unknown fields are ignored, so the app and server can add optional fields independently.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `uv run pytest` (bundled temple1 validates; 9 invalid cases rejected).
