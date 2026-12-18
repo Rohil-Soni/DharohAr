@@ -78,3 +78,7 @@ backend/.env
 /Assets/Models/*.zip.meta
 /Assets/Models.meta
 __pycache__/
+
+# Backend
+backend/.venv/
+.pytest_cache/

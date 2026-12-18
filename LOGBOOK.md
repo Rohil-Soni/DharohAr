@@ -234,3 +234,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none (replaces the placeholder chunks).
 - Open questions / follow-ups: the model's source and licence aren't in the zip. It needs confirming before the repo is public with it, and the POI text is still placeholder.
 - Verified by: `Tools/unity.sh test` → 87/87 passed (incl. loading every bundled chunk through glTFast).
+
+### [Phase 6 / Step 1] Backend scaffold, settings, health, Docker Compose - done
+- What changed: `backend/` as a uv project pinned to Python 3.12 (`pyproject.toml`, `uv.lock`): FastAPI, pydantic v2, pydantic-settings, redis-py, boto3; dev: pytest, httpx, fakeredis, moto. `app/config.py` reads settings from the environment / `backend/.env` (git-ignored); `backend/.env.example` documents every setting with placeholders only. `app/main.py` is an app factory (`uvicorn app.main:create_app --factory`). `GET /v1/health` reports API + Redis (503 when Redis is down). `Dockerfile` (python:3.12-slim, uv, non-root user) and `docker-compose.yml` (api + Redis with AOF on + MinIO + a one-shot job that creates the private bucket). `backend/README.md` has the commands.
+- Decisions locked in: the backend is built and tested locally first; no cloud account is needed until the deploy. Admin endpoints are disabled while `ADMIN_API_KEY` is empty. `ANTHROPIC_API_KEY` is only a placeholder until Phase 8.
+- Deviations from the plan: none.
+- Open questions / follow-ups: Docker isn't installed on this machine yet, so `docker compose up` hasn't been run.
+- Verified by: `uv run pytest` (health tests).
