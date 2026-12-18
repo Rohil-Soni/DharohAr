@@ -262,3 +262,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `uv run pytest`.
+
+### [Phase 6 / Step 5] Admin endpoints and publish - done
+- What changed: `PUT /v1/admin/sites/{id}` (save a draft, body id must match) and `POST /v1/admin/sites/{id}/publish` (`app/publish.py`): checks every chunk exists in the bucket with the right size, keeps recorded audio when the site has it, otherwise makes Polly narration for each POI and language — **only when the text (or voice) changed**, reusing the cached MP3 otherwise — then bumps the version and updates catalog, index and GEO. Admin routes need `X-Admin-Key` (constant-time compare).
+- Decisions locked in: a failed publish changes nothing that the app can see (the previous version stays live). Narration files are named `audio/<poi>_<lang>_<hash>.mp3`, so a new text never overwrites an MP3 a phone may still be downloading.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `uv run pytest`.
