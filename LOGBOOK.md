@@ -269,3 +269,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `uv run pytest`.
+
+### [Phase 6 / Step 6] Seed script for temple1 - done
+- What changed: `scripts/seed_temple1.py`: reads a bundled site folder (default `/sites/temple1`, mounted read-only from `Assets/StreamingAssets/Sites` by Compose), checks each chunk's SHA-256 against the manifest, uploads chunks (and any recorded audio) under `sites/<id>/`, saves the draft and publishes. `docker compose run --rm api python -m scripts.seed_temple1`.
+- Decisions locked in: the bundled site folder is the source for seeding, so the app's offline copy and the server stay identical.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `uv run pytest` (seeds the real 8.6 MB temple1 into mocked S3).
