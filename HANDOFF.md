@@ -1,18 +1,35 @@
-# Handoff — 2026-12-14 (end of Track A)
+# Handoff — 2026-12-18 (end of Phase 6)
 ## Where things stand
-- **Track A (offline, Phases 1–5) is done.** Last completed: Phase 5 / Step 6. Branch: `phase-5-voice-guide`, pushed: yes.
-- Open PRs, stacked, each based on the previous phase: #3 (Phase 1) → #5 (Phase 2) → #7 (Phase 3) → #9 (Phase 4) → #11 (Phase 5).
-- Unity compiles: yes (editor and Android player scripts, zero `error CS`). EditMode tests: **86/86 passed**.
-- A local **development APK builds** (`Tools/unity.sh build` → `Builds/DharohAR-dev.apk`, ~72 MB, IL2CPP ARM64) with both Java plugins inside. **Nothing has been tried on a device yet.**
+- Track A (offline app, Phases 1–5) is on `main`. **Phase 6 (backend)** is done on `phase-6-backend`, pushed: yes. Open PR: Phase 6 (based on `main`).
+- Unity: unchanged this phase (EditMode 87/87 on `main`). Backend: `cd backend && uv run pytest` → **26/26 passed** (fakeredis, moto, stubbed Polly; no real AWS/Anthropic calls).
+- **Not run yet:** `docker compose up` — Docker isn't installed on this machine.
+- Still pending from Track A: the phone checks in the "Human tasks" issue (#1).
 ## Do these first
-1. Repo settings → turn on **Automatically delete head branches**. Then merge #3, #5, #7, #9, #11 in that order with **Create a merge commit** (each PR retargets to `main` after the previous one merges).
-2. Set the test location: change `CENTER` in `Tools/write_temple1_manifest.py`, run `python3 Tools/write_temple1_manifest.py`, then commit the manifest.
-3. Build: either `adb install -r Builds/DharohAR-dev.apk` (already built from the Phase 5 branch), or in Unity **File → Build Profiles → Android → Build And Run**. If scenes ever look wrong: **DharohAR → Run Project Setup**.
-4. Device checks: each PR has a numbered "Test on the phone" list; they're collected in the "Human tasks" issue (#1).
-5. When Track A checks out, do the Track B accounts list in #1 and tell me to start Phase 6.
-## Useful commands
-- `Tools/unity.sh compile | setup | player | build | test` (Unity must be closed). Logs in `Logs/`, test results in `TestResults/editmode.xml`.
-- `adb shell am start -a android.intent.action.VIEW -d "dharohar://site/temple1?t=test"` — gate QR deep link.
+1. Install Docker (Arch): `sudo pacman -S docker docker-compose docker-buildx`, `sudo systemctl enable --now docker`, `sudo usermod -aG docker $USER`, then log out and back in.
+2. Run the backend locally (no cloud account needed):
+   - `cd backend && cp .env.example .env`, set `ADMIN_API_KEY` to a long random value (`openssl rand -hex 32`).
+   - `docker compose up --build`, then in another terminal `docker compose run --rm api python -m scripts.seed_temple1`.
+   - `curl localhost:8000/v1/health` → `{"status":"ok","redis":true}`; `curl localhost:8000/v1/sites/temple1/manifest` → manifest with presigned MinIO URLs.
+3. Merge the Phase 6 PR (merge commit).
+4. Cloud accounts (Human tasks #1), then the deploy below. Tell me when you want Phase 7 (the app downloading from the API).
+
+## Deploy (manual, after the accounts exist)
+1. **AWS:** MFA on the root user; a budget alert; a private S3 bucket in ap-south-1 (block all public access on). An IAM user for the API with only this policy (replace the bucket name):
+   ```json
+   {"Version": "2012-10-17", "Statement": [
+     {"Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject"], "Resource": "arn:aws:s3:::YOUR-BUCKET/*"},
+     {"Effect": "Allow", "Action": ["s3:ListBucket"], "Resource": "arn:aws:s3:::YOUR-BUCKET"},
+     {"Effect": "Allow", "Action": ["polly:SynthesizeSpeech"], "Resource": "*"}]}
+   ```
+   Check which regions list Polly neural **Kajal** and set `POLLY_REGION` to one of them.
+2. **Server:** a Lightsail Ubuntu instance (1 GB is enough to start); open ports 80 and 443 in its firewall; attach a static IP. Install Docker: `curl -fsSL https://get.docker.com | sh` then `sudo usermod -aG docker ubuntu`.
+3. **Domain:** point an A record (or a DuckDNS name) at the static IP.
+4. **On the server:** `git clone https://github.com/Rohil-Soni/DharohAr.git && cd DharohAr/backend && cp .env.example .env`, then edit `.env`:
+   `REDIS_URL=redis://redis:6379/0`, `S3_BUCKET=<bucket>`, `AWS_REGION=ap-south-1`, empty `S3_ENDPOINT_URL` and `S3_PUBLIC_ENDPOINT_URL`, the IAM user's `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`, `TTS_PROVIDER=polly`, `POLLY_REGION=<Kajal region>`, `ADMIN_API_KEY=<openssl rand -hex 32>`, `API_DOMAIN=<your domain>`.
+5. `docker compose -f deploy/docker-compose.prod.yml --env-file .env up -d --build`, then `docker compose -f deploy/docker-compose.prod.yml --env-file .env run --rm api python -m scripts.seed_temple1`.
+6. Check `https://<domain>/v1/health` and `https://<domain>/v1/sites/temple1/manifest` (Caddy fetches the certificate on first request).
+7. Later (Phase 7): set `apiBaseUrl` and `appLinkHost` in `AppConfig` to the domain.
+
 ## Decisions and deviations
 - Unity 6000.3.23f1 + URP instead of 2022.3.62f3 Built-In → AR Foundation / ARCore 6.3.5 instead of 5.2.
 - The old DharohAR repo is gone (this repo took its name): GLB chunks are generated placeholders (`Tools/make_placeholder_chunks.py`), there's no app logo yet.
@@ -26,7 +43,10 @@
 - Location only while the on-site guide is open (plus the Home banner if permission was already given). Never in the background.
 - Passport: one stamp per site, `verified: false`; remote hotspots count toward trails, never stamps; pending changes wait for Track B sync. Quiz pass mark 60 %.
 - Guide answers and quiz prompts without audio are spoken with the phone's text-to-speech (added so the offline message is "spoken"); POI narration without audio stays captions-only.
+- Backend: two Redis keys beyond the plan's table (`site:<id>:draft`, `site:<id>:narration`); narration regenerated only when POI text or voice changes; the bucket is private, clients get 15-minute presigned URLs.
+
 ## Blocked / open questions
+- `docker compose up` not run yet (Docker not installed). Android blocks plain-HTTP downloads by default, so testing the app against local MinIO over LAN HTTP will need a dev-only exception in Phase 7 (production is HTTPS).
 - **Hindi rendering:** TextMeshPro has no Indic shaping. Readable with the matra fix, but conjuncts may look off. If not good enough: UI Toolkit's text generator for long texts.
 - **Hindi speech / TTS** depend on the phone having Google's Hindi speech pack and a Hindi TTS voice.
 - `Input.location` / `Input.compass` with "Input System only" input handling: expected to work, needs the device check.
