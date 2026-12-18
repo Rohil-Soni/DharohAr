@@ -240,7 +240,7 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Decisions locked in: the backend is built and tested locally first; no cloud account is needed until the deploy. Admin endpoints are disabled while `ADMIN_API_KEY` is empty. `ANTHROPIC_API_KEY` is only a placeholder until Phase 8.
 - Deviations from the plan: none.
 - Open questions / follow-ups: Docker isn't installed on this machine yet, so `docker compose up` hasn't been run.
-- Verified by: `uv run pytest` (health tests).
+- Verified by: `uv run pytest` (the health tests are part of the Step 7 suite).
 
 ### [Phase 6 / Step 2] Pydantic manifest models - done
 - What changed: `app/models.py`: the site manifest schema (site, location, model/eras/chunks, POIs with optional audio and quiz, trails) mirroring the app's `SiteManifest`, plus `SiteSummary` for the catalog. Validation: lower-case site ids, unique era/chunk/POI ids, default era exists, quiz answer in range, trails only reference real POIs, chunk paths relative with no `..`.
@@ -283,3 +283,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: `docker compose up` still to be run once Docker is installed.
 - Verified by: `uv run pytest` → 26/26 passed.
+
+### [Phase 6] Deploy files - done
+- What changed: `backend/deploy/docker-compose.prod.yml` (api + Redis with AOF + Caddy; real S3 and Polly, no MinIO; `TRUST_PROXY` on behind Caddy) and `backend/deploy/Caddyfile` (automatic Let's Encrypt HTTPS for `API_DOMAIN`). `API_DOMAIN` added to `.env.example`. Deploy steps are in `HANDOFF.md`.
+- Decisions locked in: one small server runs everything; HTTPS with a real certificate only (no self-signed, no disabled checks).
+- Deviations from the plan: none.
+- Open questions / follow-ups: the deploy itself is a human step.
+- Verified by: config review only (Docker isn't installed here yet).

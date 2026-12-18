@@ -1,0 +1,43 @@
+# Production on one server (e.g. Lightsail): real S3 + Polly, Redis with AOF, Caddy for HTTPS.
+#   cd backend && docker compose -f deploy/docker-compose.prod.yml --env-file .env up -d --build
+services:
+  api:
+    build: ..
+    env_file: ../.env
+    environment:
+      TRUST_PROXY: "true"
+    restart: unless-stopped
+    volumes:
+      - ../../Assets/StreamingAssets/Sites:/sites:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in backend/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - api
+
+volumes:
+  redis-data:
+  caddy-data:
