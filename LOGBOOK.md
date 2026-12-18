@@ -276,3 +276,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none.
 - Open questions / follow-ups: none.
 - Verified by: `uv run pytest` (seeds the real 8.6 MB temple1 into mocked S3).
+
+### [Phase 6 / Step 7] Tests - done
+- What changed: `backend/tests/` with fakeredis, moto (S3) and a stubbed Polly client: health and Redis-down, admin key required/disabled, draft id check, publish + presigned manifest (15-minute signature, no paths leak), catalog + nearby (inside/outside radius, invalid lat), narration reused on republish and only changed text regenerated, publish refused when a chunk is missing, unknown site 404, rate limit with health exempt, Polly called as neural Kajal `hi-IN` without placeholder markers, seeding the real bundled site.
+- Decisions locked in: tests never call real AWS or Anthropic.
+- Deviations from the plan: none.
+- Open questions / follow-ups: `docker compose up` still to be run once Docker is installed.
+- Verified by: `uv run pytest` → 26/26 passed.
