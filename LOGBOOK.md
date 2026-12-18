@@ -234,3 +234,59 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: none (replaces the placeholder chunks).
 - Open questions / follow-ups: the model's source and licence aren't in the zip. It needs confirming before the repo is public with it, and the POI text is still placeholder.
 - Verified by: `Tools/unity.sh test` → 87/87 passed (incl. loading every bundled chunk through glTFast).
+
+### [Phase 6 / Step 1] Backend scaffold, settings, health, Docker Compose - done
+- What changed: `backend/` as a uv project pinned to Python 3.12 (`pyproject.toml`, `uv.lock`): FastAPI, pydantic v2, pydantic-settings, redis-py, boto3; dev: pytest, httpx, fakeredis, moto. `app/config.py` reads settings from the environment / `backend/.env` (git-ignored); `backend/.env.example` documents every setting with placeholders only. `app/main.py` is an app factory (`uvicorn app.main:create_app --factory`). `GET /v1/health` reports API + Redis (503 when Redis is down). `Dockerfile` (python:3.12-slim, uv, non-root user) and `docker-compose.yml` (api + Redis with AOF on + MinIO + a one-shot job that creates the private bucket). `backend/README.md` has the commands.
+- Decisions locked in: the backend is built and tested locally first; no cloud account is needed until the deploy. Admin endpoints are disabled while `ADMIN_API_KEY` is empty. `ANTHROPIC_API_KEY` is only a placeholder until Phase 8.
+- Deviations from the plan: none.
+- Open questions / follow-ups: Docker isn't installed on this machine yet, so `docker compose up` hasn't been run.
+- Verified by: `uv run pytest` (the health tests are part of the Step 7 suite).
+
+### [Phase 6 / Step 2] Pydantic manifest models - done
+- What changed: `app/models.py`: the site manifest schema (site, location, model/eras/chunks, POIs with optional audio and quiz, trails) mirroring the app's `SiteManifest`, plus `SiteSummary` for the catalog. Validation: lower-case site ids, unique era/chunk/POI ids, default era exists, quiz answer in range, trails only reference real POIs, chunk paths relative with no `..`.
+- Decisions locked in: storage holds the manifest with paths relative to `sites/<siteId>/` (exactly the bundled layout); the API swaps them for presigned URLs. Unknown fields are ignored, so the app and server can add optional fields independently.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `uv run pytest` (bundled temple1 validates; 9 invalid cases rejected).
+
+### [Phase 6 / Step 3] Redis and S3 layers - done
+- What changed: `app/store.py` (keys from the plan's table: `sites:index`, `site:<id>`, `site:<id>:manifest:<version>`, `sites:geo`, `ratelimit:<ip>:<minute>`; plus `site:<id>:draft` and `site:<id>:narration`). Publishing writes the manifest version, catalog hash, index and GEO entry in one transaction. `app/storage.py` (private bucket; put, size check, 15-minute presigned GET URLs; a separate presign endpoint so a phone can reach local MinIO). `app/tts.py` (Polly neural `Kajal` with `en-IN`/`hi-IN`, `[placeholder]` markers stripped before speaking; or no TTS → captions only).
+- Decisions locked in: two keys beyond the plan's table — `site:<id>:draft` (the unpublished manifest) and `site:<id>:narration` (POI/language → text hash + MP3 key, so unchanged text is never re-synthesized). The bucket is never public; clients only get presigned URLs.
+- Deviations from the plan: the two extra Redis keys above.
+- Open questions / follow-ups: check which regions offer Polly neural Kajal before choosing `POLLY_REGION`.
+- Verified by: `uv run pytest`.
+
+### [Phase 6 / Step 4] Read endpoints and per-IP rate limit - done
+- What changed: `GET /v1/sites` (catalog), `GET /v1/sites/nearby` (`GEOSEARCH`, nearest first, radius up to 50 km, with distance), `GET /v1/sites/{id}/manifest` (current version, chunk `path` replaced by a presigned `url`, POI audio by presigned URLs). `app/ratelimit.py`: 60 requests/minute per IP via `ratelimit:<ip>:<minute>` (60 s TTL), 429 with `Retry-After`; health is exempt; `X-Forwarded-For` only trusted with `TRUST_PROXY=true` (behind Caddy); if Redis fails the limiter lets requests through.
+- Decisions locked in: the manifest response has the same shape the app already parses (chunks carry `url` instead of `path`), so Phase 7 needs no schema change.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `uv run pytest`.
+
+### [Phase 6 / Step 5] Admin endpoints and publish - done
+- What changed: `PUT /v1/admin/sites/{id}` (save a draft, body id must match) and `POST /v1/admin/sites/{id}/publish` (`app/publish.py`): checks every chunk exists in the bucket with the right size, keeps recorded audio when the site has it, otherwise makes Polly narration for each POI and language — **only when the text (or voice) changed**, reusing the cached MP3 otherwise — then bumps the version and updates catalog, index and GEO. Admin routes need `X-Admin-Key` (constant-time compare).
+- Decisions locked in: a failed publish changes nothing that the app can see (the previous version stays live). Narration files are named `audio/<poi>_<lang>_<hash>.mp3`, so a new text never overwrites an MP3 a phone may still be downloading.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `uv run pytest`.
+
+### [Phase 6 / Step 6] Seed script for temple1 - done
+- What changed: `scripts/seed_temple1.py`: reads a bundled site folder (default `/sites/temple1`, mounted read-only from `Assets/StreamingAssets/Sites` by Compose), checks each chunk's SHA-256 against the manifest, uploads chunks (and any recorded audio) under `sites/<id>/`, saves the draft and publishes. `docker compose run --rm api python -m scripts.seed_temple1`.
+- Decisions locked in: the bundled site folder is the source for seeding, so the app's offline copy and the server stay identical.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `uv run pytest` (seeds the real 8.6 MB temple1 into mocked S3).
+
+### [Phase 6 / Step 7] Tests - done
+- What changed: `backend/tests/` with fakeredis, moto (S3) and a stubbed Polly client: health and Redis-down, admin key required/disabled, draft id check, publish + presigned manifest (15-minute signature, no paths leak), catalog + nearby (inside/outside radius, invalid lat), narration reused on republish and only changed text regenerated, publish refused when a chunk is missing, unknown site 404, rate limit with health exempt, Polly called as neural Kajal `hi-IN` without placeholder markers, seeding the real bundled site.
+- Decisions locked in: tests never call real AWS or Anthropic.
+- Deviations from the plan: none.
+- Open questions / follow-ups: `docker compose up` still to be run once Docker is installed.
+- Verified by: `uv run pytest` → 26/26 passed.
+
+### [Phase 6] Deploy files - done
+- What changed: `backend/deploy/docker-compose.prod.yml` (api + Redis with AOF + Caddy; real S3 and Polly, no MinIO; `TRUST_PROXY` on behind Caddy) and `backend/deploy/Caddyfile` (automatic Let's Encrypt HTTPS for `API_DOMAIN`). `API_DOMAIN` added to `.env.example`. Deploy steps are in `HANDOFF.md`.
+- Decisions locked in: one small server runs everything; HTTPS with a real certificate only (no self-signed, no disabled checks).
+- Deviations from the plan: none.
+- Open questions / follow-ups: the deploy itself is a human step.
+- Verified by: config review only (Docker isn't installed here yet).
