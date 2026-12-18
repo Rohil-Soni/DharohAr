@@ -255,3 +255,10 @@ Unity editor: `~/Unity/Hub/Editor/6000.3.23f1/Editor/Unity` (Linux).
 - Deviations from the plan: the two extra Redis keys above.
 - Open questions / follow-ups: check which regions offer Polly neural Kajal before choosing `POLLY_REGION`.
 - Verified by: `uv run pytest`.
+
+### [Phase 6 / Step 4] Read endpoints and per-IP rate limit - done
+- What changed: `GET /v1/sites` (catalog), `GET /v1/sites/nearby` (`GEOSEARCH`, nearest first, radius up to 50 km, with distance), `GET /v1/sites/{id}/manifest` (current version, chunk `path` replaced by a presigned `url`, POI audio by presigned URLs). `app/ratelimit.py`: 60 requests/minute per IP via `ratelimit:<ip>:<minute>` (60 s TTL), 429 with `Retry-After`; health is exempt; `X-Forwarded-For` only trusted with `TRUST_PROXY=true` (behind Caddy); if Redis fails the limiter lets requests through.
+- Decisions locked in: the manifest response has the same shape the app already parses (chunks carry `url` instead of `path`), so Phase 7 needs no schema change.
+- Deviations from the plan: none.
+- Open questions / follow-ups: none.
+- Verified by: `uv run pytest`.
